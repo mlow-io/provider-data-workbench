@@ -23,7 +23,7 @@ describe("WorkQueuePage", () => {
     expect(await screen.findByText("Listings without open issues")).toBeInTheDocument();
     expect(screen.getByText("Open Discrepancies")).toBeInTheDocument();
     expect(screen.getByText("Held Deliveries")).toBeInTheDocument();
-    expect(screen.getByText("NSA 2-Day SLA At-Risk")).toBeInTheDocument();
+    expect(screen.getByText("High-Priority or Overdue")).toBeInTheDocument();
 
     expect(await screen.findByText(/Dr\. Elena Morales, MD/i)).toBeInTheDocument();
     expect(screen.getByText(/Dr\. Rachel Alvarez, MD/i)).toBeInTheDocument();

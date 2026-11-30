@@ -37,7 +37,7 @@ test.describe("Live SQLite & Intake Engine Workbench", () => {
     await expect(page.getByText("Listings without open issues")).toBeVisible();
     await expect(page.getByText("Open Discrepancies")).toBeVisible();
     await expect(page.getByText("Held Deliveries")).toBeVisible();
-    await expect(page.getByText("NSA 2-Day SLA At-Risk")).toBeVisible();
+    await expect(page.getByText("High-Priority or Overdue")).toBeVisible();
     await expect(page.getByText(/Dr\. Elena Morales, MD/i)).toBeVisible();
     await assertNoHorizontalOverflow(page);
 

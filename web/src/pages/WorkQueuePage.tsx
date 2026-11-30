@@ -371,7 +371,7 @@ export function WorkQueuePage() {
         <Card size="sm">
           <CardHeader className="pb-1">
             <CardDescription className="flex items-center justify-between">
-              <span>NSA 2-Day SLA At-Risk</span>
+              <span>High-Priority or Overdue</span>
               <Clock className="size-4 text-primary" />
             </CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">

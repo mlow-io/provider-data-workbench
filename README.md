@@ -1,6 +1,6 @@
 # Provider Data Workbench
 
-**A healthcare provider-directory operations console for catching ghost-network regressions, adapting messy clinic rosters, and exporting audit-ready directories.**
+**A healthcare provider-directory operations console for reviewing roster deliveries against source evidence, correcting offices one at a time, and exporting traceable directory snapshots.**
 
 **[Launch Live Interactive Browser Demo](https://mlow-io.github.io/provider-data-workbench/)** *(runs 100% client-side in your browser using the synthetic Middle Tennessee showcase—no Python or database setup required)*
 
@@ -18,7 +18,7 @@ For a local synthetic preview, run `npm run dev --prefix web -- --host 127.0.0.1
 
 ## Why it matters in healthcare operations
 
-- **Prevents silent ghost networks:** Recurring deliveries that omit an active office (such as Franklin Cool Springs Clinic in a partial EHR extract) are held automatically while the last approved directory version stays live for consumers.
+- **Holds incomplete deliveries:** Recurring deliveries that omit an active office (such as Franklin Cool Springs Clinic in a partial EHR extract) are held so they cannot silently replace the approved directory; the last approved version stays live for consumers.
 - **Separates schema review from operational approval:** Powered by [`provider-network-intake`](https://github.com/mlow-io/provider-network-intake), analysts (or proposal-only AI/MCP tools) review renamed headers and inverted boolean flags once, then replay every future delivery deterministically with zero LLM calls.
 - **Reviewed corrections become approved data, not just notes:** When the clinic roster and a payer directory disagree on an office phone, an operator picks the value, the workbench builds a complete candidate roster that changes only that office's row, and a separate approval promotes it with pinned lineage. A clinician's other offices are never touched, and NPI alone never selects an office.
 - **Visual field-level triage & append-only audit trail:** Operators inspect exact before/after diffs (`Clinic Roster` vs `NPPES` / `Payer`), record outreach and corrections under optimistic concurrency, and export snapshot-pinned XLSX/JSON rosters scoped to an entire network or a single clinic.

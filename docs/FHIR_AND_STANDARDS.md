@@ -24,10 +24,10 @@ The workbench supports a documented **FHIR R4 (4.0.1) / Da Vinci PDEX Plan-Net (
 
 10-digit National Provider Identifiers are validated against the official CMS ISO 7812 Luhn algorithm (`80840` prefix) via `provider_network_intake.is_valid_npi`. Check-digit validity verifies numeric structure, not live NPPES enumeration, state licensure, or CAQH credentialing.
 
-## HIPAA-safe AI governance
+## AI data boundaries and review authority
 
 When optional AI mapping assistance (`provider-network-intake` MCP server or OpenAI-compatible / local Ollama endpoint) is enabled:
 
-1. Direct API prompts include **headers, field counts, and curated guide excerpts only** — never row-level values.
+1. Direct API prompts include **headers, field counts, and curated guide excerpts only** — never row-level values. MCP tools are different: they can return row previews to the connected agent, so that host's data handling applies. Curated guide text can itself be sensitive; review it before enabling AI assistance.
 2. External agents can inspect deliveries and submit mapping proposals, **but have no review or dataset-approval authority**.
 3. Once a human analyst reviews a variant, repeat deliveries execute deterministically in Python with zero model invocations.

@@ -36,7 +36,7 @@ The static build runs entirely in-browser against the same Middle Tennessee show
 ## What to click through
 
 1. **Work Queue (`/`):**
-   - Review the top KPI strip: **Listings without open issues**, **5 Open Discrepancies**, **1 Held Delivery**, and **NSA 2-Day SLA At-Risk**.
+   - Review the top KPI strip: **Listings without open issues**, **5 Open Discrepancies**, **1 Held Delivery**, and **High-Priority or Overdue**.
    - Click **Dr. Elena Morales, MD** (`Nashville Midtown Clinic`) to open the right-hand Inspector Sheet.
    - Inspect the side-by-side field diff (`(615) 555-0101` listed vs `(615) 555-0142` clinic submission), switch to **Audit Timeline** on **Dr. Samuel Okafor, MD** to see a complete 6-step verified correction, and triage a case in **Review & Decide**.
 2. **Import & Adapt:**
