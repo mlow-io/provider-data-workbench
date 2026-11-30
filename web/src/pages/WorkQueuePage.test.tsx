@@ -47,7 +47,7 @@ describe("WorkQueuePage", () => {
     expect(screen.getByText("(615) 555-0101")).toBeInTheDocument();
     expect(screen.getByText("(615) 555-0142")).toBeInTheDocument();
     expect(
-      screen.getByText(/Phone Conflict Triage: Same Clinic Prefix \(NPA-NXX\)/i)
+      screen.getByText(/Phone Conflict Triage: Shared Number Prefix \(NPA-NXX\)/i)
     ).toBeInTheDocument();
     expect(screen.getByText("LEIE unchecked")).toBeInTheDocument();
     expect(screen.getByText("Provider evidence")).toBeInTheDocument();

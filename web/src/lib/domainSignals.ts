@@ -140,7 +140,7 @@ export function classifyPhoneConflict(
   if (pa.slice(0, 6) === pb.slice(0, 6)) {
     return {
       category: "same_npa_nxx_clinic_pbx",
-      label: "Same Clinic Prefix (NPA-NXX)",
+      label: "Shared Number Prefix (NPA-NXX)",
       guidance: "First six digits match. Verify the scheduling destination for this office.",
     };
   }

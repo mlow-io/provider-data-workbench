@@ -122,6 +122,7 @@ def classify_phone_conflict(phone_a: str | None, phone_b: str | None) -> dict[st
     if _intake_phone_conflict is not None:
         result = dict(_intake_phone_conflict(phone_a, phone_b))
         if result["category"] == "same_npa_nxx_clinic_pbx":
+            result["label"] = "Shared Number Prefix (NPA-NXX)"
             result["guidance"] = SHARED_PREFIX_GUIDANCE
         return result
     pa = _digits10(phone_a)
@@ -147,7 +148,7 @@ def classify_phone_conflict(phone_a: str | None, phone_b: str | None) -> dict[st
     if pa[:6] == pb[:6]:
         return {
             "category": "same_npa_nxx_clinic_pbx",
-            "label": "Same Clinic Prefix (NPA-NXX)",
+            "label": "Shared Number Prefix (NPA-NXX)",
             "guidance": SHARED_PREFIX_GUIDANCE,
         }
     if pa[:3] == pb[:3]:
