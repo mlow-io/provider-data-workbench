@@ -23,8 +23,13 @@ def test_hospital_based_and_regime_classification():
 
 def test_phone_conflict_classification():
     assert classify_phone_conflict("(615) 555-0101", "6155550101")["category"] == "exact_match"
-    assert classify_phone_conflict("800-555-0199", "6155550142")["category"] == "toll_free_centralized_line"
-    assert classify_phone_conflict("6155550101", "6155550142")["category"] == "same_npa_nxx_clinic_pbx"
+    toll_free = classify_phone_conflict("800-555-0199", "6155550142")
+    assert toll_free["category"] == "toll_free_centralized_line"
+    assert toll_free["label"] == "Toll-Free Number Present"
+    shared = classify_phone_conflict("6155550101", "6155550142")
+    assert shared["category"] == "same_npa_nxx_clinic_pbx"
+    assert shared["label"] == "Shared Number Prefix (NPA-NXX)"
+    assert "do not prove" in shared["guidance"]
     assert classify_phone_conflict("6153220101", "6158850142")["category"] == "same_area_code_different_exchange"
     assert classify_phone_conflict("6155550101", "2705550142")["category"] == "different_area_code_or_state"
 

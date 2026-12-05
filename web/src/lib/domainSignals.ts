@@ -55,34 +55,34 @@ export function classifyRegulatoryRegime(networkOrSource: string | null | undefi
     return {
       regime: "medicaid_mco",
       label: "Medicaid / TennCare MCO",
-      sla_note: "Governed by state Medicaid MCO network-adequacy & CMS Medicaid managed-care directory standards.",
+      sla_note: "Suggested from source/payer label; confirm line of business before applying state Medicaid MCO and CMS Medicaid managed-care directory standards.",
     };
   }
   if (["medicare advantage", "midsouth", "d-snp", "c-snp", "dual complete", "ma ", "ma-", "-ma"].some((k) => text.includes(k))) {
     return {
       regime: "medicare_advantage",
       label: "CMS Medicare Advantage",
-      sla_note: "Subject to CMS Medicare Advantage directory accuracy oversight & REAL Health Providers Act cadence.",
+      sla_note: "Suggested from source/payer label; confirm line of business before applying CMS Medicare Advantage directory accuracy oversight and cadence.",
     };
   }
   if (["dental", "vision", "fedvip", "optometry", "spectera", "healthplex"].some((k) => text.includes(k))) {
     return {
       regime: "delegated_dental_vision",
       label: "Delegated Dental / Vision",
-      sla_note: "Routed via delegated specialty hubs; audit for multi-site corporate address fan-out.",
+      sla_note: "Suggested from source/payer label; confirm line of business and audit for multi-site corporate address routing.",
     };
   }
   if (["commercial", "ppo", "epo", "hmo", "erisa", "volunteer", "choice", "options"].some((k) => text.includes(k))) {
     return {
       regime: "commercial_nsa",
       label: "Commercial / NSA ERISA",
-      sla_note: "Subject to No Surprises Act >=90-day verification cycle and 2-business-day update window.",
+      sla_note: "Suggested from source/payer label; confirm line of business before applying No Surprises Act >=90-day verification and 2-business-day update deadlines.",
     };
   }
   return {
     regime: "unclassified_regime",
     label: "Unclassified Regime",
-    sla_note: "Confirm line of business before applying commercial NSA deadlines.",
+    sla_note: "Suggested from source/payer label; confirm line of business before applying statutory directory deadlines.",
   };
 }
 
@@ -133,15 +133,15 @@ export function classifyPhoneConflict(
   if (TOLL_FREE_CODES.has(pa.slice(0, 3)) || TOLL_FREE_CODES.has(pb.slice(0, 3))) {
     return {
       category: "toll_free_centralized_line",
-      label: "Toll-Free Centralized Desk",
-      guidance: "One source lists an 800/8xx call center vs. local office desk; confirm scheduling preference before overwriting.",
+      label: "Toll-Free Number Present",
+      guidance: "One source lists a toll-free 800/8xx number while the other lists a local number; confirm which scheduling line belongs to this office before overwriting.",
     };
   }
   if (pa.slice(0, 6) === pb.slice(0, 6)) {
     return {
       category: "same_npa_nxx_clinic_pbx",
       label: "Shared Number Prefix (NPA-NXX)",
-      guidance: "First six digits match. Verify the scheduling destination for this office.",
+      guidance: "First six digits match; shared prefixes do not prove a shared clinic or PBX. Verify the scheduling destination for this office.",
     };
   }
   if (pa.slice(0, 3) === pb.slice(0, 3)) {

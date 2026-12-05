@@ -8,7 +8,7 @@ Provider directory bugs most often happen when systems collapse three distinct c
 
 | Entity | Identity & grain | Why it stays separate |
 |---|---|---|
-| **Clinician** | `NPI` (`10` digits, CMS Luhn validated) + `provider_name` + NUCC taxonomy | One clinician can practice across multiple clinics and networks with different scheduling lines |
+| **Clinician** | `NPI` (`10` digits; Luhn-checked in `provider-network-intake` and directory read model, `10`-digit format checked in native `interpretation.py`) + `provider_name` + NUCC taxonomy | One clinician can practice across multiple clinics and networks with different scheduling lines |
 | **Practice location** | Source-native `location_id` + `address` / `suite` / `city` / `state` / `zip` | A clinic phone change at Nashville Midtown must not overwrite Franklin Cool Springs |
 | **Network participation** | `organization` + `network` + `listed_status` + `effective_date` | Suppressing a clinician in a public directory (`directory_visible=false`) is not contract termination |
 
@@ -22,5 +22,5 @@ Provider directory bugs most often happen when systems collapse three distinct c
 
 ## Quarantine & snapshot safety
 
-- Rows with missing required fields (`npi`, `provider_name`, `address`, `city`, `state`, `zip`, `phone`), malformed phones/ZIPs, or invalid identifiers are isolated in `quarantine` with exact row locators.
+- Rows with missing required fields (`npi`, `provider_name`, `address`, `city`, `state`, `zip`, `phone`), malformed phones/ZIPs, or non-10-digit NPIs in native interpretation (`interpretation.py`) are isolated in `quarantine` with exact row locators; `provider-network-intake` and the directory read model (`workbench_routes.py`) additionally run CMS ISO 7812 Luhn checksum validation.
 - Approved exports (`JSON` and multi-sheet `XLSX`) bind to an explicit `expected_snapshot` token computed from the pinned version state and optional `location_id` office scope so downloaded files always match what the operator previewed.

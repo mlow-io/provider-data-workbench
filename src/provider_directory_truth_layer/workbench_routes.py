@@ -272,6 +272,7 @@ def build_overview(store, schema_catalog=None) -> dict[str, Any]:
         "high_risk_discrepancies": len(high_risk),
         "held_deliveries": held_deliveries,
         "approved_feeds": approved_feeds,
+        # Counts high-risk open cases or cases with a past-due follow-up date (not a 2-business-day clock).
         "sla_at_risk": len(sla_at_risk),
         "quarantined_rows": quarantined_rows,
         "schema_variants_count": variants_count,

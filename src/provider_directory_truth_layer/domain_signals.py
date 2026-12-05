@@ -2,9 +2,9 @@
 
 Integrates patterns validated across public Tennessee provider & payer reconciliations:
 - 4-Gate Provider Truth Card (Identity -> Licensure PSV -> Enrollment/LEIE -> Directory/Panel)
-- Regulatory regime classification (Commercial NSA vs. CMS MA vs. Medicaid MCO vs. Delegated Dental/Vision)
+- Heuristic regulatory regime suggestions (Commercial NSA vs. CMS MA vs. Medicaid MCO vs. Delegated Dental/Vision; confirm line of business)
 - Hospital-based accepting-new-patients (`newpt`) visibility leak detection
-- Phone conflict root-cause classification (`toll_free_centralized_line` vs. `same_npa_nxx_clinic_pbx` vs. different exchange)
+- Phone conflict triage (`toll_free_centralized_line` toll-free number present vs. `same_npa_nxx_clinic_pbx` shared 6-digit prefix, relationship unverified, vs. different exchange)
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ HOSPITAL_BASED_KEYWORDS = (
     "crna",
     "nurse anesthetist",
 )
-SHARED_PREFIX_GUIDANCE = "First six digits match. Verify the scheduling destination for this office."
+SHARED_PREFIX_GUIDANCE = "First six digits match; shared prefixes do not prove a shared clinic or PBX. Verify the scheduling destination for this office."
 TOLL_FREE_PREFIXES = {"800", "888", "877", "866", "855", "844", "833"}
 ACCEPTING_TOKENS = {"newpt", "accepting", "open", "true", "yes", "y", "accepting_new_patients", "accepting new patients"}
 
@@ -70,30 +70,30 @@ def classify_regulatory_regime(network_or_source: str | None) -> dict[str, str]:
         return {
             "regime": "medicaid_mco",
             "label": "Medicaid / TennCare MCO",
-            "sla_note": "Governed by state Medicaid MCO network-adequacy & CMS Medicaid managed-care directory standards (separate from commercial NSA rules).",
+            "sla_note": "Heuristic match from source/network label; confirm line of business before applying state Medicaid MCO and CMS Medicaid managed-care directory rules.",
         }
     if any(k in text for k in ("medicare advantage", "midsouth", "d-snp", "c-snp", "dual complete", "ma ", "ma-", "-ma")):
         return {
             "regime": "medicare_advantage",
             "label": "CMS Medicare Advantage",
-            "sla_note": "Subject to CMS Medicare Advantage directory accuracy oversight and REAL Health Providers Act verification cadence.",
+            "sla_note": "Heuristic match from source/network label; confirm line of business before applying CMS Medicare Advantage directory accuracy oversight and cadence.",
         }
     if any(k in text for k in ("dental", "vision", "fedvip", "optometry", "spectera", "healthplex")):
         return {
             "regime": "delegated_dental_vision",
             "label": "Delegated Dental / Vision",
-            "sla_note": "Often routed through delegated dental/vision vendor hubs; check for multi-site corporate hub fan-out.",
+            "sla_note": "Heuristic match from source/network label; confirm line of business and check for multi-site corporate hub routing.",
         }
     if any(k in text for k in ("commercial", "ppo", "epo", "hmo", "erisa", "volunteer", "choice", "options")):
         return {
             "regime": "commercial_nsa",
             "label": "Commercial / NSA ERISA",
-            "sla_note": "Subject to No Surprises Act >=90-day verification cycle and 2-business-day update window.",
+            "sla_note": "Heuristic match from source/network label; confirm line of business before applying No Surprises Act >=90-day verification and 2-business-day update deadlines.",
         }
     return {
         "regime": "unclassified_regime",
         "label": "Unclassified Payer Regime",
-        "sla_note": "Do not apply commercial No Surprises Act deadlines indiscriminately before confirming line of business.",
+        "sla_note": "Heuristic match found no known payer/network keyword; confirm line of business before applying statutory directory deadlines.",
     }
 
 
@@ -142,8 +142,8 @@ def classify_phone_conflict(phone_a: str | None, phone_b: str | None) -> dict[st
     if pa[:3] in TOLL_FREE_PREFIXES or pb[:3] in TOLL_FREE_PREFIXES:
         return {
             "category": "toll_free_centralized_line",
-            "label": "Toll-Free Centralized Desk",
-            "guidance": "One source lists an 800/8xx call center instead of a local clinic desk; verify patient scheduling preference before overwriting.",
+            "label": "Toll-Free Number Present",
+            "guidance": "One source lists an 800/8xx toll-free number while the other lists a local number; verify which scheduling line belongs to this office before overwriting.",
         }
     if pa[:6] == pb[:6]:
         return {

@@ -159,7 +159,17 @@ export function WorkQueuePage() {
         header: "Clinician & NPI",
         cell: ({ row }) => (
           <div className="flex flex-col">
-            <span className="font-medium text-foreground">{row.original.provider_name}</span>
+            <button
+              type="button"
+              className="w-fit rounded-sm text-left font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              aria-label={`Inspect ${row.original.provider_name}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                openCase(row.original.id);
+              }}
+            >
+              {row.original.provider_name}
+            </button>
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {row.original.npi ? `NPI ${row.original.npi}` : row.original.source}
             </span>
@@ -186,7 +196,7 @@ export function WorkQueuePage() {
         header: "Discrepancy & next action",
         cell: ({ row }) => (
           <div className="flex max-w-xs flex-col gap-0.5 xl:max-w-sm">
-            <span className="truncate font-medium text-foreground">{row.original.issue}</span>
+            <span className="whitespace-normal font-medium text-foreground">{row.original.issue}</span>
             <span className="text-xs text-muted-foreground">
               {compactDiff(row.original)}
             </span>
@@ -317,17 +327,18 @@ export function WorkQueuePage() {
 
         <button
           type="button"
+          aria-pressed={riskFilter === "high" && statusFilter === "open"}
           onClick={() => {
+            setRiskFilter(riskFilter === "high" && statusFilter === "open" ? "all" : "high");
             setStatusFilter("open");
-            setRiskFilter((prev) => (prev === "high" ? "all" : "high"));
           }}
           className="rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <Card
             size="sm"
             className={cn(
-              "h-full transition-colors hover:border-primary/40",
-              riskFilter === "high" && "border-primary/60 bg-accent/20"
+              "h-full transition-colors hover:bg-accent/30",
+              riskFilter === "high" && statusFilter === "open" && "bg-accent/50"
             )}
           >
             <CardHeader className="pb-1">
@@ -392,7 +403,7 @@ export function WorkQueuePage() {
             <div>
               <CardTitle>Active Cases</CardTitle>
               <CardDescription>
-                Select any row to compare current directory data against incoming clinic or NPPES
+                Select a clinician to compare current directory data against incoming clinic or NPPES
                 evidence.
               </CardDescription>
             </div>
@@ -470,6 +481,7 @@ export function WorkQueuePage() {
               </SelectContent>
             </Select>
           </div>
+          <p className="mt-2 text-xs text-muted-foreground xl:hidden">Scroll the table horizontally to see all case details.</p>
         </CardHeader>
 
         <CardContent className="p-0">
@@ -532,17 +544,7 @@ export function WorkQueuePage() {
                       </TableCell>
                     ))}
                     <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Inspect ${row.original.provider_name}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openCase(row.original.id);
-                        }}
-                      >
-                        <ArrowRight />
-                      </Button>
+                      <ArrowRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
                     </TableCell>
                   </TableRow>
                 ))}

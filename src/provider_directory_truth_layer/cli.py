@@ -30,6 +30,10 @@ def build_parser() -> argparse.ArgumentParser:
     mapping_eval.add_argument('--corpus-directory', type=Path, help='Override the bundled frozen synthetic corpus directory.')
     mapping_eval.add_argument('--invoke-model', action='store_true', help='Explicitly request at most one configured model call per frozen synthetic case, within the local lifetime budget.')
 
+    ops_eval = subparsers.add_parser('evaluate-ops-agent', help='Evaluate the 7-case synthetic healthcare operations agent harness in a new root.')
+    ops_eval.add_argument('--root', type=Path, required=True, help='New output/runtime directory; existing paths are refused.')
+    ops_eval.add_argument('--invoke-model', action='store_true', help='Explicitly request live model evaluation (exits 2 if model credentials/endpoint are unavailable).')
+
     consumer = subparsers.add_parser('consume-approved', help='Read a pinned approved contact export without opening application storage.')
     consumer.add_argument('export', type=Path)
     consumer.add_argument('--expected-version', required=True)
@@ -123,6 +127,22 @@ def main() -> None:
             parser.exit(2, f'Mapping evaluation failed: {exc}\n')
         print(f"Retained {report['case_count']} synthetic cases; model calls attempted: {report['invocations_attempted']}; completed model cases: {report['completed_model_cases']}")
         print(f'Evaluation report: {args.root / "evaluation.json"}')
+        return
+    if args.command == 'evaluate-ops-agent':
+        from .agent_ops_eval import evaluate_ops_agent
+        try:
+            report = evaluate_ops_agent(args.root, invoke_model=args.invoke_model)
+        except (OSError, ValueError) as exc:
+            parser.exit(2, f'Operations agent evaluation failed: {exc}\n')
+        baseline = report['agents'].get('naive_baseline', {})
+        guarded = report['agents']['deterministic_guarded']
+        print(
+            f"Evaluated {report['case_count']} synthetic cases: "
+            f"naive_baseline={baseline.get('passed', 0)}/{baseline.get('total', 0)}, "
+            f"deterministic_guarded={guarded['passed']}/{guarded['total']}"
+        )
+        print(f'Evaluation JSON: {args.root / "evaluation.json"}')
+        print(f'Evaluation report: {args.root / "report.md"}')
         return
     if args.command == 'inspect-fhir':
         from .fhir_intake import MAX_BYTES, parse_bundle
