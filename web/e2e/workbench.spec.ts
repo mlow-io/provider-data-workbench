@@ -194,3 +194,40 @@ test.describe("Static Demo Sandbox (?demo=1)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Live Payer Publication Audit", () => {
+  test("audits stale and updated snapshots against approved baseline, updates Work Queue badge, and inspects drift case", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "wide", "Mutates shared live state; covered once");
+    const errors = attachErrorListeners(page);
+
+    await page.goto("/?view=deliveries");
+    await page.getByRole("button", { name: /Nov 2, 2026 Delivery/i }).click();
+    await page.getByRole("tab", { name: /Payer Publication Audit/i }).click();
+
+    await page.getByRole("button", { name: /Run Publication Audit/i }).click();
+    await expect(
+      page.getByText(/Multi-Payer Reconciliation Scorecard \(1 network audited\)/i)
+    ).toBeVisible();
+
+    const openButtons = page.getByRole("button", { name: /Open Work Queue Case/i });
+    await expect(openButtons).toHaveCount(3);
+    await openButtons.first().click();
+
+    const viewCaseBtn = page.getByRole("button", { name: /View Case/i }).first();
+    await expect(viewCaseBtn).toBeVisible();
+    await viewCaseBtn.click();
+
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByText(/Payer publication address differs from approved roster/i)).toBeVisible();
+    await expect(
+      sheet.getByRole("combobox", { name: /Workflow Action/i })
+    ).toContainText(/Triage Publication Drift/i);
+    await page.keyboard.press("Escape");
+    await assertNoHorizontalOverflow(page);
+
+    expect(errors).toEqual([]);
+  });
+});

@@ -40,9 +40,16 @@ import type {
   PublicationAuditFinding,
   PublicationAuditRun,
 } from "@/lib/types";
-import { navigateWorkspace } from "@/workspaceNavigation";
+import { navigateWorkspace, useWorkspaceActionGuard } from "@/workspaceNavigation";
 
 type PresetKind = "stale" | "partial" | "updated" | "fhir";
+
+function formatSourceFormat(raw: string): string {
+  const lowered = raw.trim().toLowerCase();
+  if (lowered === "json" || lowered === "json_listing_array") return "JSON Extract";
+  if (lowered.includes("fhir")) return "FHIR R4 Bundle";
+  return raw;
+}
 
 function buildFhirBundlePreset(version: FeedVersionDetail): Record<string, unknown> {
   const validRows = version.rows.filter((r) => r.problems.length === 0);
@@ -170,6 +177,7 @@ function findingPriority(finding: PublicationAuditFinding): number {
 
 export function PublicationAuditPanel({ version }: { version: FeedVersionDetail }) {
   const queryClient = useQueryClient();
+  const actionGuard = useWorkspaceActionGuard();
   const isApproved = version.state === "approved";
   const baselineDate = /^\d{4}-\d{2}-\d{2}$/.test(version.delivery.period)
     ? version.delivery.period
@@ -353,9 +361,13 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
   }
 
   async function refreshAuditQueries() {
-    await queryClient.invalidateQueries({ queryKey: ["publication-audits", version.id] });
-    await queryClient.invalidateQueries({ queryKey: ["work"] });
-    await queryClient.invalidateQueries({ queryKey: ["overview"] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["publication-audits", version.id] }),
+      queryClient.invalidateQueries({ queryKey: ["work-queue"] }),
+      queryClient.invalidateQueries({ queryKey: ["workbench-overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["work-case-detail"] }),
+      queryClient.invalidateQueries({ queryKey: ["directory-records"] }),
+    ]);
   }
 
   async function handleRunAudit() {
@@ -376,6 +388,7 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
       return;
     }
 
+    const origin = actionGuard.capture();
     setBusyAction("run");
     try {
       const created = await dataClient.runPublicationAudit(version.id, {
@@ -391,20 +404,24 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
           ? { fhir_bundle: parsed as Record<string, unknown> }
           : { published: parsed as Array<Record<string, unknown>> }),
       });
+      if (!actionGuard.isCurrent(origin)) return;
       setSelectedRunId(created.id);
       await refreshAuditQueries();
       toast.success(
         `Publication audit recorded: ${created.counts.agrees} agree, ${created.counts.differs} differ, ${created.counts.inconclusive} inconclusive.`
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not run publication audit");
+      if (actionGuard.isCurrent(origin)) {
+        toast.error(err instanceof Error ? err.message : "Could not run publication audit");
+      }
     } finally {
-      setBusyAction(null);
+      if (actionGuard.isCurrent(origin)) setBusyAction(null);
     }
   }
 
   async function handleOpenCase(finding: PublicationAuditFinding) {
     if (!activeRun) return;
+    const origin = actionGuard.capture();
     setBusyAction(finding.id);
     try {
       const res = await dataClient.openPublicationAuditCase(activeRun.id, finding.id, {
@@ -412,16 +429,20 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
         reason: `Open publication drift follow-up for ${finding.payer_id} (${activeRun.publication_date})`,
       });
       await refreshAuditQueries();
+      if (!actionGuard.isCurrent(origin)) return;
       toast.success(`Opened Work Queue case ${res.case.id} for ${finding.provider_name ?? finding.clinician_id}.`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not open Work Queue case");
+      if (actionGuard.isCurrent(origin)) {
+        toast.error(err instanceof Error ? err.message : "Could not open Work Queue case");
+      }
     } finally {
-      setBusyAction(null);
+      if (actionGuard.isCurrent(origin)) setBusyAction(null);
     }
   }
 
   async function handleVerifyCase(finding: PublicationAuditFinding) {
     if (!activeRun) return;
+    const origin = actionGuard.capture();
     setBusyAction(finding.id);
     try {
       const res = await dataClient.verifyPublicationAuditCase(activeRun.id, finding.id, {
@@ -429,11 +450,14 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
         reason: `Confirmed published directory matches approved roster in ${activeRun.publication_date} snapshot`,
       });
       await refreshAuditQueries();
+      if (!actionGuard.isCurrent(origin)) return;
       toast.success(`Verified Work Queue case ${res.case.id}.`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not verify Work Queue case");
+      if (actionGuard.isCurrent(origin)) {
+        toast.error(err instanceof Error ? err.message : "Could not verify Work Queue case");
+      }
     } finally {
-      setBusyAction(null);
+      if (actionGuard.isCurrent(origin)) setBusyAction(null);
     }
   }
 
@@ -610,6 +634,18 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
         </div>
       </div>
 
+      {auditsQuery.isError && (
+        <Alert variant="destructive">
+          <AlertTriangle />
+          <AlertTitle>Could not load publication audits</AlertTitle>
+          <AlertDescription>
+            {auditsQuery.error instanceof Error
+              ? auditsQuery.error.message
+              : "Check backend API availability and refresh."}
+          </AlertDescription>
+        </Alert>
+      )}
+
       {runs.length > 0 && activeRun ? (
         <div className="flex flex-col gap-4">
           {payerScorecard.length > 0 && (
@@ -640,7 +676,8 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
                           {run.payer_id} · {run.network_id}
                         </span>
                         <span className="truncate text-[11px] text-muted-foreground">
-                          {formatShortDate(run.publication_date)} · {run.coverage} · {run.source_format}
+                          {formatShortDate(run.publication_date)} · {run.coverage} ·{" "}
+                          {formatSourceFormat(run.source_format)}
                         </span>
                       </div>
                       <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono tabular-nums">
@@ -696,8 +733,9 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
               <div className="mt-1 font-medium">
                 {activeRun.payer_id} · {formatShortDate(activeRun.publication_date)}
               </div>
-              <div className="mt-0.5 text-muted-foreground capitalize">
-                {activeRun.coverage} coverage · {activeRun.source_format}
+              <div className="mt-0.5 text-muted-foreground">
+                <span className="capitalize">{activeRun.coverage}</span> coverage ·{" "}
+                {formatSourceFormat(activeRun.source_format)}
               </div>
             </div>
             <div className="rounded-lg border p-3 text-xs">

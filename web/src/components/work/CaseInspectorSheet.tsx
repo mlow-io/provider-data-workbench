@@ -69,6 +69,13 @@ function allowedActionsFor(detail: WorkCaseDetail): Array<{ value: CaseActionInp
     if (detail.status === "pending_verification") {
       options.push({ value: "verify", label: "Verify Observed Payer Directory" });
     }
+  } else if (detail.kind === "publication_drift") {
+    if (["new", "reopened", "deferred", "needs_information"].includes(detail.status)) {
+      options.push({ value: "triage", label: "Triage Publication Drift" });
+    }
+    if (["new", "triaged", "needs_information"].includes(detail.status)) {
+      options.push({ value: "resolve", label: "Resolve Publication Drift" });
+    }
   } else {
     if (["new", "reopened", "deferred", "needs_information"].includes(detail.status)) {
       options.push({ value: "triage", label: "Triage QA Item" });

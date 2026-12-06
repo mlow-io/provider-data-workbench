@@ -265,6 +265,7 @@ export function WorkQueuePage() {
       queryClient.invalidateQueries({ queryKey: ["work-case-detail", caseId] }),
       queryClient.invalidateQueries({ queryKey: ["workbench-overview"] }),
       queryClient.invalidateQueries({ queryKey: ["directory-records"] }),
+      queryClient.invalidateQueries({ queryKey: ["publication-audits"] }),
     ]);
   }
 
