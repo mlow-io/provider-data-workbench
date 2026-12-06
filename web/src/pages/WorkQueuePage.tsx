@@ -540,11 +540,11 @@ export function WorkQueuePage() {
                     onClick={() => openCase(row.original.id)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="py-2">
+                      <TableCell key={cell.id} className="py-1.5">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
-                    <TableCell className="text-right">
+                    <TableCell className="py-1.5 text-right">
                       <ArrowRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
                     </TableCell>
                   </TableRow>
