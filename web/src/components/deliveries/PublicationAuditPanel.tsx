@@ -649,8 +649,8 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
       {runs.length > 0 && activeRun ? (
         <div className="flex flex-col gap-4">
           {payerScorecard.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-              <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-foreground">
                   Multi-Payer Reconciliation Scorecard ({payerScorecard.length}{" "}
                   {payerScorecard.length === 1 ? "network" : "networks"} audited)
@@ -659,7 +659,7 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
                   Click any network row to inspect its findings
                 </span>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {payerScorecard.map((run) => {
                   const selected = run.id === activeRun.id;
                   return (
@@ -667,11 +667,11 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
                       key={run.id}
                       type="button"
                       onClick={() => setSelectedRunId(run.id)}
-                      className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-xs transition-colors ${
+                      className={`flex items-center justify-between gap-4 rounded-md border px-3.5 py-2.5 text-left text-xs transition-colors ${
                         selected ? "border-primary bg-accent/50" : "hover:bg-muted/40"
                       }`}
                     >
-                      <div className="flex min-w-0 flex-col">
+                      <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate font-mono font-medium text-foreground">
                           {run.payer_id} · {run.network_id}
                         </span>
@@ -680,7 +680,7 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
                           {formatSourceFormat(run.source_format)}
                         </span>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono tabular-nums">
+                      <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-mono tabular-nums">
                         <span className="text-status-success">{run.counts.agrees} ok</span>
                         <span className="text-status-danger">{run.counts.differs} diff</span>
                         <span className="text-muted-foreground">{run.counts.inconclusive} inc</span>
@@ -692,11 +692,11 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground">Audit Run:</span>
               <Select value={activeRun.id} onValueChange={setSelectedRunId}>
-                <SelectTrigger aria-label="Select publication audit run" className="h-8 w-[320px] text-xs">
+                <SelectTrigger aria-label="Select publication audit run" className="h-8 w-full sm:w-[400px] text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -727,8 +727,8 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
             </Select>
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
-            <div className="rounded-lg border p-3 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.8fr_1fr_1fr_1fr]">
+            <div className="flex flex-col justify-between rounded-lg border bg-card p-3.5 text-xs">
               <div className="text-muted-foreground">Published Snapshot</div>
               <div className="mt-1 font-medium">
                 {activeRun.payer_id} · {formatShortDate(activeRun.publication_date)}
@@ -738,19 +738,19 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
                 {formatSourceFormat(activeRun.source_format)}
               </div>
             </div>
-            <div className="rounded-lg border p-3 text-xs">
+            <div className="flex flex-col justify-between rounded-lg border bg-card p-3.5 text-xs">
               <div className="text-muted-foreground">Agrees</div>
               <div className="mt-1 text-lg font-semibold tabular-nums text-status-success">
                 {activeRun.counts.agrees}
               </div>
             </div>
-            <div className="rounded-lg border p-3 text-xs">
+            <div className="flex flex-col justify-between rounded-lg border bg-card p-3.5 text-xs">
               <div className="text-muted-foreground">Differs</div>
               <div className="mt-1 text-lg font-semibold tabular-nums text-status-danger">
                 {activeRun.counts.differs}
               </div>
             </div>
-            <div className="rounded-lg border p-3 text-xs">
+            <div className="flex flex-col justify-between rounded-lg border bg-card p-3.5 text-xs">
               <div className="text-muted-foreground">Inconclusive</div>
               <div className="mt-1 text-lg font-semibold tabular-nums">
                 {activeRun.counts.inconclusive}
@@ -758,149 +758,151 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
             </div>
           </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Clinician & Clinic</TableHead>
-                <TableHead>Approved vs Published Address</TableHead>
-                <TableHead>Result</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedFindings.map((finding) => {
-                const isPartialOmission =
-                  finding.reason === "missing from partial or unknown snapshot";
-                const isFullOmission = finding.reason === "missing from full snapshot";
-                return (
-                  <TableRow key={finding.id}>
-                    <TableCell className="align-top whitespace-normal">
-                      <div className="flex flex-col">
-                        <span className="font-medium">
-                          {finding.provider_name ?? `NPI ${finding.clinician_id}`}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {clinicDisplayName(finding.location_id)} ·{" "}
-                          <span className="font-mono">{finding.clinician_id}</span>
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="max-w-[270px] align-top whitespace-normal text-xs">
-                      <div className="flex flex-col gap-0.5">
-                        <div>
-                          <span className="text-muted-foreground">Approved: </span>
-                          <span className="text-foreground">{finding.expected_address_display}</span>
-                        </div>
-                        {finding.status !== "agrees" && (
-                          <div>
-                            <span className="text-muted-foreground">Published: </span>
-                            <span className="font-medium text-foreground">
-                              {finding.published_address_display}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="align-top whitespace-normal">
-                      <div className="flex flex-col gap-1">
-                        {finding.status === "agrees" ? (
-                          <Badge
-                            variant="outline"
-                            className="w-fit border-transparent bg-status-success-bg text-status-success"
-                          >
-                            Agrees
-                          </Badge>
-                        ) : finding.status === "differs" ? (
-                          <Badge
-                            variant="outline"
-                            className="w-fit border-transparent bg-status-danger-bg text-status-danger"
-                          >
-                            Differs
-                          </Badge>
-                        ) : isFullOmission ? (
-                          <Badge
-                            variant="outline"
-                            className="w-fit border-transparent bg-status-danger-bg text-status-danger"
-                          >
-                            Missing (Full)
-                          </Badge>
-                        ) : (
-                          <Badge variant="secondary" className="w-fit">
-                            Inconclusive
-                          </Badge>
-                        )}
-                        {finding.reason && (
-                          <span className="max-w-[180px] text-[11px] leading-snug text-muted-foreground">
-                            {isPartialOmission
-                              ? "Partial snapshot — omitted listing not flagged as defect"
-                              : finding.reason}
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-4 py-2.5">Clinician & Clinic</TableHead>
+                  <TableHead className="px-4 py-2.5">Approved vs Published Address</TableHead>
+                  <TableHead className="px-4 py-2.5">Result</TableHead>
+                  <TableHead className="px-4 py-2.5 text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sortedFindings.map((finding) => {
+                  const isPartialOmission =
+                    finding.reason === "missing from partial or unknown snapshot";
+                  const isFullOmission = finding.reason === "missing from full snapshot";
+                  return (
+                    <TableRow key={finding.id}>
+                      <TableCell className="px-4 py-3 align-top whitespace-normal">
+                        <div className="flex flex-col">
+                          <span className="font-medium">
+                            {finding.provider_name ?? `NPI ${finding.clinician_id}`}
                           </span>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="align-top text-right">
-                      <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        {finding.can_open_case && !finding.linked_case_id && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={busyAction === finding.id}
-                            onClick={() => void handleOpenCase(finding)}
-                          >
-                            <AlertTriangle className="size-3.5" />
-                            Open Work Queue Case
-                          </Button>
-                        )}
-                        {finding.can_verify_case && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={busyAction === finding.id}
-                            onClick={() => void handleVerifyCase(finding)}
-                          >
-                            <CheckCircle2 className="size-3.5" />
-                            Verify Open Case
-                          </Button>
-                        )}
-                        {finding.linked_case_id && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() =>
-                              navigateWorkspace("work", { case: finding.linked_case_id })
-                            }
-                          >
-                            {finding.linked_case_status === "verified" ? (
-                              <>
-                                <ClipboardCheck className="size-3.5 text-status-success" />
-                                Verified ({finding.linked_case_id})
-                              </>
-                            ) : (
-                              <>
-                                View Case
-                                <ArrowRight className="size-3.5" />
-                              </>
-                            )}
-                          </Button>
-                        )}
-                        {!finding.can_open_case &&
-                          !finding.can_verify_case &&
-                          !finding.linked_case_id &&
-                          isPartialOmission && (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                              <Info className="size-3" />
-                              Protected
+                          <span className="text-xs text-muted-foreground">
+                            {clinicDisplayName(finding.location_id)} ·{" "}
+                            <span className="font-mono">{finding.clinician_id}</span>
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="min-w-[300px] max-w-[460px] px-4 py-3 align-top whitespace-normal text-xs">
+                        <div className="flex flex-col gap-1">
+                          <div>
+                            <span className="text-muted-foreground">Approved: </span>
+                            <span className="text-foreground">{finding.expected_address_display}</span>
+                          </div>
+                          {finding.status !== "agrees" && (
+                            <div>
+                              <span className="text-muted-foreground">Published: </span>
+                              <span className="font-medium text-foreground">
+                                {finding.published_address_display}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 align-top whitespace-normal">
+                        <div className="flex flex-col gap-1">
+                          {finding.status === "agrees" ? (
+                            <Badge
+                              variant="outline"
+                              className="w-fit border-transparent bg-status-success-bg text-status-success"
+                            >
+                              Agrees
+                            </Badge>
+                          ) : finding.status === "differs" ? (
+                            <Badge
+                              variant="outline"
+                              className="w-fit border-transparent bg-status-danger-bg text-status-danger"
+                            >
+                              Differs
+                            </Badge>
+                          ) : isFullOmission ? (
+                            <Badge
+                              variant="outline"
+                              className="w-fit border-transparent bg-status-danger-bg text-status-danger"
+                            >
+                              Missing (Full)
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary" className="w-fit">
+                              Inconclusive
+                            </Badge>
+                          )}
+                          {finding.reason && (
+                            <span className="max-w-[220px] text-[11px] leading-snug text-muted-foreground">
+                              {isPartialOmission
+                                ? "Partial snapshot — omitted listing not flagged as defect"
+                                : finding.reason}
                             </span>
                           )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 align-top text-right whitespace-nowrap">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {finding.can_open_case && !finding.linked_case_id && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={busyAction === finding.id}
+                              onClick={() => void handleOpenCase(finding)}
+                            >
+                              <AlertTriangle className="size-3.5" />
+                              Open Work Queue Case
+                            </Button>
+                          )}
+                          {finding.can_verify_case && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={busyAction === finding.id}
+                              onClick={() => void handleVerifyCase(finding)}
+                            >
+                              <CheckCircle2 className="size-3.5" />
+                              Verify Open Case
+                            </Button>
+                          )}
+                          {finding.linked_case_id && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() =>
+                                navigateWorkspace("work", { case: finding.linked_case_id })
+                              }
+                            >
+                              {finding.linked_case_status === "verified" ? (
+                                <>
+                                  <ClipboardCheck className="size-3.5 text-status-success" />
+                                  Verified ({finding.linked_case_id})
+                                </>
+                              ) : (
+                                <>
+                                  View Case
+                                  <ArrowRight className="size-3.5" />
+                                </>
+                              )}
+                            </Button>
+                          )}
+                          {!finding.can_open_case &&
+                            !finding.can_verify_case &&
+                            !finding.linked_case_id &&
+                            isPartialOmission && (
+                              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                                <Info className="size-3" />
+                                Protected
+                              </span>
+                            )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       ) : (
         <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">

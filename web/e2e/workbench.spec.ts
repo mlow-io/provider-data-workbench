@@ -38,10 +38,10 @@ test.describe("Live SQLite & Intake Engine Workbench", () => {
     await expect(page.getByText("Open Discrepancies")).toBeVisible();
     await expect(page.getByText("Held Deliveries")).toBeVisible();
     await expect(page.getByText("High-Priority or Overdue")).toBeVisible();
-    await expect(page.getByText(/Dr\. Elena Morales, MD/i)).toBeVisible();
+    await expect(page.getByText(/Dr\. Elena Morales, MD/i).first()).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    await page.getByRole("button", { name: /Inspect Dr\. Elena Morales/i }).click();
+    await page.getByRole("button", { name: /Inspect Dr\. Elena Morales/i }).first().click();
     const sheet = page.getByRole("dialog");
     await expect(sheet.getByText(/Directory at intake \(phone\)/i)).toBeVisible();
     await expect(sheet.getByText("(615) 555-0101", { exact: true })).toBeVisible();

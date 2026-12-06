@@ -188,11 +188,11 @@ export function DeliveriesPage() {
           <AlertDescription>Register or seed a feed to compare versions.</AlertDescription>
         </Alert>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-4">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-col gap-5">
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <CardTitle className="text-base">{primaryFeed.name}</CardTitle>
                   <Badge variant="secondary">Enabled</Badge>
                 </div>
@@ -200,58 +200,58 @@ export function DeliveriesPage() {
                   Source: <span className="font-mono">{primaryFeed.source}</span> · Owner:{" "}
                   {primaryFeed.config.owner}
                 </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-2.5">
-                {primaryFeed.versions.map((ver) => {
-                  const active = ver.id === selectedVersionId;
-                  const isCurrent = ver.id === primaryFeed.current_version;
-                  return (
-                    <button
-                      key={ver.id}
-                      type="button"
-                      onClick={() => setSelectedVersionId(ver.id)}
-                      className={`flex flex-col gap-1.5 rounded-lg border p-3.5 text-left transition-colors ${
-                        active
-                          ? "border-primary bg-accent/60"
-                          : "bg-card hover:bg-muted/40"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-foreground">
-                          {versionTitle(ver)}
-                        </span>
-                        <StatusBadge
-                          status={ver.state}
-                          label={
-                            ver.kind === "derived_field_candidate" && ver.state === "candidate"
-                              ? "Awaiting Approval"
-                              : undefined
-                          }
-                        />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <span className="font-mono">
-                          {ver.kind === "derived_field_candidate"
-                            ? `from ${ver.delivery_id}`
-                            : ver.delivery_id}
-                        </span>
-                        {isCurrent && (
-                          <Badge
-                            variant="outline"
-                            className="border-transparent bg-status-success-bg text-status-success"
-                          >
-                            Live Consumer Baseline
-                          </Badge>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {primaryFeed.versions.map((ver) => {
+                const active = ver.id === selectedVersionId;
+                const isCurrent = ver.id === primaryFeed.current_version;
+                return (
+                  <button
+                    key={ver.id}
+                    type="button"
+                    onClick={() => setSelectedVersionId(ver.id)}
+                    className={`flex flex-col gap-1.5 rounded-lg border p-3.5 text-left transition-colors ${
+                      active
+                        ? "border-primary bg-accent/60"
+                        : "bg-card hover:bg-muted/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-foreground">
+                        {versionTitle(ver)}
+                      </span>
+                      <StatusBadge
+                        status={ver.state}
+                        label={
+                          ver.kind === "derived_field_candidate" && ver.state === "candidate"
+                            ? "Awaiting Approval"
+                            : undefined
+                        }
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span className="font-mono">
+                        {ver.kind === "derived_field_candidate"
+                          ? `from ${ver.delivery_id}`
+                          : ver.delivery_id}
+                      </span>
+                      {isCurrent && (
+                        <Badge
+                          variant="outline"
+                          className="border-transparent bg-status-success-bg text-status-success"
+                        >
+                          Live Consumer Baseline
+                        </Badge>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </CardContent>
+          </Card>
 
-          <div className="flex flex-col gap-4 lg:col-span-8">
+          <div className="flex w-full flex-col gap-4">
             {versionQuery.isLoading || !version ? (
               <Skeleton className="h-96 w-full" />
             ) : (
