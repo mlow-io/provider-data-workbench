@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore, Conflict, VERSION
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore, Conflict, VERSION
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 FIXTURES = Path(__file__).parent / 'fixtures/intake/fhir-plannet'
 PAYLOAD = (FIXTURES / 'north-south.json').read_bytes()
@@ -138,9 +138,9 @@ def test_native_field_decision_and_xlsx_keep_all_supporting_resources(store):
     import io
     import uuid
     from openpyxl import load_workbook
-    from provider_directory_truth_layer.identity_review import IdentityReview
-    from provider_directory_truth_layer.field_reconciliation import FieldReconciliation, workbook
-    from provider_directory_truth_layer.change_impact import ChangeImpact
+    from provider_data_workbench.work_queue.identity_review import IdentityReview
+    from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation, workbook
+    from provider_data_workbench.work_queue.change_impact import ChangeImpact
 
     value = json.loads(PAYLOAD)
     value['entry'][0]['resource']['identifier'].append({'system':'http://hl7.org/fhir/sid/us-npi','value':'1000000001'})
@@ -216,7 +216,7 @@ def test_bounded_native_http_samples_retain_full_counts_and_packet(tmp_path):
 
 def test_populated_clinic_approved_export_and_history_survive_native_acceptance(tmp_path):
     from test_managed_feed import setup_feed, deliver, approve
-    from provider_directory_truth_layer.intake_store import packed
+    from provider_data_workbench.feeds.intake_store import packed
     store, service, feed, inbox = setup_feed(tmp_path)
     deliver(inbox)
     result = service.run_once(feed['id'], '2026-10-06T10:00:00+00:00')
@@ -235,7 +235,7 @@ def test_populated_clinic_approved_export_and_history_survive_native_acceptance(
 
 
 def test_native_acceptance_cannot_produce_labelled_validated_dataset(store):
-    from provider_directory_truth_layer.onboarding_service import OnboardingService
+    from provider_data_workbench.intake.onboarding_service import OnboardingService
     receipt = receive(store)
     store.commit(receipt['id'], decision(receipt))
     with pytest.raises(ValueError, match='evidence packet'):

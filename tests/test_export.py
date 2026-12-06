@@ -5,8 +5,8 @@ import sqlite3
 from openpyxl import load_workbook
 import pandas as pd
 
-from provider_directory_truth_layer.export import REMEDIATION_OUTPUTS, REMEDIATION_TABLES
-from provider_directory_truth_layer.pipeline import run_pipeline
+from provider_data_workbench.feeds.export import REMEDIATION_OUTPUTS, REMEDIATION_TABLES
+from provider_data_workbench.feeds.pipeline import run_pipeline
 
 
 def test_pipeline_writes_review_workbook_with_expected_sheets(tmp_path):

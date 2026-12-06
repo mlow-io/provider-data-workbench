@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-from provider_directory_truth_layer.approved_consumer import MAX_BYTES, consume
-from provider_directory_truth_layer.intake_store import digest, packed
+from provider_data_workbench.feeds.approved_consumer import MAX_BYTES, consume
+from provider_data_workbench.feeds.intake_store import digest, packed
 from test_managed_feed import setup_feed, deliver, approve
 
 
@@ -117,7 +117,7 @@ def test_cli_is_read_only_and_refuses_report_overwrite(exported, tmp_path):
     before = source.read_bytes()
     untouched = tmp_path / 'must-not-open-storage'
     env = {**os.environ, 'PDTL_ROOT': str(untouched), 'PDTL_DB': str(untouched / 'directory.sqlite3')}
-    command = [sys.executable, '-m', 'provider_directory_truth_layer.cli', 'consume-approved', str(source), '--expected-version', packet['version_id'], '--expected-feed', feed['id']]
+    command = [sys.executable, '-m', 'provider_data_workbench.cli', 'consume-approved', str(source), '--expected-version', packet['version_id'], '--expected-feed', feed['id']]
     result = subprocess.run(command, capture_output=True, text=True, env=env, timeout=15)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)['version_id'] == packet['version_id']

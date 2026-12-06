@@ -7,8 +7,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import digest, packed, uid
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import digest, packed, uid
 from test_managed_feed import ATTR, FIELDS, approve, setup_feed
 
 

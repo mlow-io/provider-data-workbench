@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from provider_directory_truth_layer.fhir_acquisition import Acquisition, Source
-from provider_directory_truth_layer.intake_store import IntakeStore, packed
+from provider_data_workbench.intake.fhir_acquisition import Acquisition, Source
+from provider_data_workbench.feeds.intake_store import IntakeStore, packed
 from test_fhir_acquisition import ATTR, finish, route_json, server, setup
 
 

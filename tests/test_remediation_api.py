@@ -6,8 +6,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.pipeline import run_pipeline
-from provider_directory_truth_layer.remediation_api import RemediationStore, create_remediation_app
+from provider_data_workbench.feeds.pipeline import run_pipeline
+from provider_data_workbench.work_queue.remediation_api import RemediationStore, create_remediation_app
 
 
 def remediation_client(tmp_path: Path) -> tuple[TestClient, Path]:

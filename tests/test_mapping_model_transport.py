@@ -4,8 +4,8 @@ from urllib.error import URLError
 
 import pytest
 
-from provider_directory_truth_layer import mapping_model
-from provider_directory_truth_layer.fhir_acquisition import NoRedirect
+from provider_data_workbench.intake import mapping_model
+from provider_data_workbench.intake.fhir_acquisition import NoRedirect
 
 
 class Response(io.BytesIO):

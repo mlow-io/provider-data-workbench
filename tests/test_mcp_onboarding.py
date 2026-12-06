@@ -17,8 +17,8 @@ pytest.importorskip('mcp')
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 
 def test_real_stdio_profile_preview_proposal_and_no_acceptance(tmp_path):
@@ -39,7 +39,7 @@ def test_real_stdio_profile_preview_proposal_and_no_acceptance(tmp_path):
         env = {**os.environ, 'PDTL_ROOT': str(tmp_path), 'PDTL_DB': str(store.path),
                'PYTHONPATH': str(Path(__file__).resolve().parents[1] / 'src')}
         params = StdioServerParameters(command=sys.executable,
-            args=['-m', 'provider_directory_truth_layer.mcp_server'], env=env)
+            args=['-m', 'provider_data_workbench.intake.mcp_server'], env=env)
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
@@ -119,7 +119,7 @@ def test_frozen_read_only_evaluation_answers_over_real_protocol(tmp_path):
     before = [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths]
 
     async def evaluate():
-        params = StdioServerParameters(command=sys.executable, args=['-m', 'provider_directory_truth_layer.mcp_server'], env=env)
+        params = StdioServerParameters(command=sys.executable, args=['-m', 'provider_data_workbench.intake.mcp_server'], env=env)
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()

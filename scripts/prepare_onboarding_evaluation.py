@@ -7,8 +7,8 @@ import io
 import json
 from pathlib import Path
 
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 
 def prepare(root: Path):

@@ -7,10 +7,10 @@ import sqlite3
 from fastapi.testclient import TestClient
 import pytest
 
-from provider_directory_truth_layer.demo_tennessee import seed_tennessee_demo
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.publication_audit import (
+from provider_data_workbench.demo_tennessee import seed_tennessee_demo
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.publication.publication_audit import (
     compare,
     expected_from_approved,
     extract_published_from_fhir_bundle,
@@ -106,7 +106,7 @@ def test_formatting_and_input_integrity(expected):
 
 def test_projection_requires_approved_roster_and_scoped_rows(tmp_path):
     from test_managed_feed import approve, deliver, setup_feed
-    from provider_directory_truth_layer.review_workbook import snapshot
+    from provider_data_workbench.feeds.review_workbook import snapshot
 
     store, feeds, feed, inbox = setup_feed(tmp_path)
     deliver(inbox)
@@ -278,7 +278,7 @@ def test_publication_audit_routes_persistence_triggers_and_case_lifecycle(tmp_pa
     )
     assert refused_candidate.status_code == 422
 
-    from provider_directory_truth_layer.review_workbook import snapshot
+    from provider_data_workbench.feeds.review_workbook import snapshot
 
     approved = snapshot(db_path, approved_version_id)["directory"]
     stale_rows = [

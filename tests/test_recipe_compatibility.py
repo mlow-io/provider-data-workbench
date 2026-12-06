@@ -6,9 +6,9 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 HEADERS = ['ID', 'Name', 'Street', 'City', 'State', 'ZIP', 'Voice']
 VALUES = ['1000000001', 'Synthetic Clinician', '1 Example St', 'Example', 'TN', '00501', '615-555-0100']

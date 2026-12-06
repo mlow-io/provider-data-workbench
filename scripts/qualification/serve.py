@@ -9,10 +9,10 @@ import socket
 import time
 
 import uvicorn
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.managed_feed import ManagedFeed
-from provider_directory_truth_layer.onboarding_service import OnboardingService
-from provider_directory_truth_layer.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
+from provider_data_workbench.intake.onboarding_service import OnboardingService
+from provider_data_workbench.intake_api import create_workbench
 
 FIELDS = ['record_id', 'npi', 'provider_name', 'address', 'city', 'state', 'zip', 'phone', 'location_id']
 ATTR = {'actor': 'Synthetic qualification operator', 'reason': 'Explicit synthetic performance fixture approval'}

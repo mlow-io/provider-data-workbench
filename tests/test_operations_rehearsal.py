@@ -6,11 +6,11 @@ import sys
 
 import pytest
 
-from provider_directory_truth_layer.approved_consumer import consume, sha
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.managed_feed import ManagedFeed
-from provider_directory_truth_layer.operations_rehearsal import rehearse, work_payloads, xlsx_payload
+from provider_data_workbench.feeds.approved_consumer import consume, sha
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
+from provider_data_workbench.feeds.operations_rehearsal import rehearse, work_payloads, xlsx_payload
 
 
 @pytest.fixture(scope='module')
@@ -96,5 +96,5 @@ def test_cli_and_function_refuse_existing_roots_without_changing_artifacts(journ
     root, _ = journey
     before = (root / 'operations-rehearsal.json').read_bytes()
     with pytest.raises(ValueError, match='existing storage'): rehearse(root)
-    result = subprocess.run([sys.executable, '-m', 'provider_directory_truth_layer.cli', 'rehearse-operations', '--root', str(root)], capture_output=True, text=True, timeout=15)
+    result = subprocess.run([sys.executable, '-m', 'provider_data_workbench.cli', 'rehearse-operations', '--root', str(root)], capture_output=True, text=True, timeout=15)
     assert result.returncode == 2 and (root / 'operations-rehearsal.json').read_bytes() == before

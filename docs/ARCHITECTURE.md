@@ -19,9 +19,9 @@ flowchart LR
 | Layer | Location | Responsibility |
 |---|---|---|
 | Schema adaptation plugin | `provider-network-intake` (`CatalogStore`, `Engine`, MCP server) | Header/encoding inspection, CMS ISO 7812 NPI Luhn check-digit validation, source-scoped variant catalog, proposal-only AI/MCP integration |
-| Durable intake & work queue | `src/provider_directory_truth_layer/intake_store.py` | Content-addressed artifact retention, quarantine isolation, optimistic-concurrency case transitions, append-only `work_event` trail |
-| Managed feed & exports | `src/provider_directory_truth_layer/managed_feed.py`, `review_workbook.py` | Recurring roster versions, soft/hard quality holds, pinned approved snapshot, office-scoped XLSX/JSON exports |
-| Workbench read models | `src/provider_directory_truth_layer/workbench_routes.py` | Operator KPIs (`/api/workbench/overview`), deduplicated clinician-location directory (`/api/workbench/directory`), schema-catalog status |
+| Durable intake & work queue | `src/provider_data_workbench/feeds/intake_store.py` | Content-addressed artifact retention, quarantine isolation, optimistic-concurrency case transitions, append-only `work_event` trail |
+| Managed feed & exports | `src/provider_data_workbench/feeds/managed_feed.py`, `review_workbook.py` | Recurring roster versions, soft/hard quality holds, pinned approved snapshot, office-scoped XLSX/JSON exports |
+| Workbench read models | `src/provider_data_workbench/workbench_routes.py` | Operator KPIs (`/api/workbench/overview`), deduplicated clinician-location directory (`/api/workbench/directory`), schema-catalog status |
 | Operator UI | `web/src/` | Pure Tailwind v4 + shadcn/ui workspace (`Work Queue`, `Import & Adapt`, `Deliveries & Export`, `Provider Directory`) plus standalone client-side demo mode |
 
 ## Core design guarantees

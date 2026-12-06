@@ -12,7 +12,7 @@ import sys
 import time
 import tracemalloc
 
-from provider_directory_truth_layer.comparison import RULE_VERSION, generate_candidates
+from provider_data_workbench.work_queue.comparison import RULE_VERSION, generate_candidates
 
 # Keep this runnable both as a direct script and through importlib in tests.
 sys.path.insert(0, str(Path(__file__).resolve().parent))

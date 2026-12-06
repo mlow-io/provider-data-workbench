@@ -6,9 +6,9 @@ import pandas as pd
 import pandas.testing as pdt
 import pytest
 
-from provider_directory_truth_layer.config import load_rule_config
-from provider_directory_truth_layer.normalize import normalize_provider_frame
-from provider_directory_truth_layer.remediation import run_remediation_checks
+from provider_data_workbench.feeds.config import load_rule_config
+from provider_data_workbench.intake.normalize import normalize_provider_frame
+from provider_data_workbench.work_queue.remediation import run_remediation_checks
 
 
 def remediation_result():

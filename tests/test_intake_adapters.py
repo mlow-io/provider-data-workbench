@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
-from provider_directory_truth_layer import intake_adapters as adapters
+from provider_data_workbench.intake import intake_adapters as adapters
 
 FIXTURES = Path(__file__).parent / 'fixtures/intake'
 

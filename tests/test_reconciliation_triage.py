@@ -6,10 +6,10 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.comparison import RULE_VERSION
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.work_queue.comparison import RULE_VERSION
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 
 def row(label, npi, street):

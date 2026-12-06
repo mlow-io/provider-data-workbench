@@ -1,9 +1,9 @@
 """Controlled structured responses for browser tests, never a model-quality trial."""
 import json
 
-from provider_directory_truth_layer import mapping_model
-from provider_directory_truth_layer.intake_store import REQUIRED, packed
-from provider_directory_truth_layer.normalization_recipes import FIELDS
+from provider_data_workbench.intake import mapping_model
+from provider_data_workbench.feeds.intake_store import REQUIRED, packed
+from provider_data_workbench.intake.normalization_recipes import FIELDS
 
 
 def respond(raw, _key):

@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import IntakeStore, Conflict, now, packed
-from provider_directory_truth_layer.managed_feed import ManagedFeed
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import IntakeStore, Conflict, now, packed
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 FIXTURES = Path(__file__).parent / 'fixtures' / 'managed_feed'
 ATTR = {'actor': 'Synthetic coordinator', 'reason': 'Reviewed synthetic source evidence'}
@@ -137,7 +137,7 @@ def test_claim_expiry_fencing_and_live_startup(tmp_path):
 
 
 def test_restored_backup_recovers_abandoned_job_without_duplicate_delivery(tmp_path):
-    from provider_directory_truth_layer.storage_backup import backup, restore
+    from provider_data_workbench.feeds.storage_backup import backup, restore
     store, service, feed, inbox = setup_feed(tmp_path)
     deliver(inbox)
     baseline = service.run_once(feed['id'], '2026-10-06T10:00:00+00:00')
@@ -233,8 +233,8 @@ def test_real_process_death_reuses_stages_and_atomic_approval(tmp_path, stage):
     code = '''
 import os,sys
 from pathlib import Path
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.managed_feed import ManagedFeed
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
 root=Path(sys.argv[1]); feed_id=sys.argv[2]; stage=sys.argv[3]
 store=IntakeStore.open_existing(root/'directory.sqlite3',root); service=ManagedFeed(store)
 if stage in ('receipt','normalization'):
@@ -307,7 +307,7 @@ def test_identical_bytes_new_period_preserves_delivery_and_canonical_baseline(tm
 
 
 def test_schema11_failure_rolls_back_and_backup_is_reopenable(tmp_path, monkeypatch):
-    from provider_directory_truth_layer import managed_feed
+    from provider_data_workbench.feeds import managed_feed
     from schema_helpers import remove_managed_schema
     store = IntakeStore(tmp_path/'directory.sqlite3', tmp_path/'retained')
     receipt = store.receive((FIXTURES/'baseline.csv').read_bytes(), 'original.csv')

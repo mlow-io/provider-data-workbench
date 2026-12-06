@@ -59,11 +59,11 @@ def main():
         if len(distributions) != 2:
             raise RuntimeError('Expected exactly one wheel and one sdist')
         artifacts = []
-        asset_root = ROOT/'src/provider_directory_truth_layer/assets'
+        asset_root = ROOT/'src/provider_data_workbench/assets'
         expected_assets = {str(path.relative_to(asset_root)): hashlib.sha256(path.read_bytes()).hexdigest()
                            for path in asset_root.rglob('*') if path.is_file()}
         for distribution in distributions:
-            marker = 'provider_directory_truth_layer/assets/'
+            marker = 'provider_data_workbench/assets/'
             if distribution.suffix == '.whl':
                 with zipfile.ZipFile(distribution) as archive:
                     bundled = {name.split(marker, 1)[1]: hashlib.sha256(archive.read(name)).hexdigest()

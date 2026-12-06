@@ -10,8 +10,8 @@ import resource
 import sys
 import time
 
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 
 def measure(root: Path, count: int):

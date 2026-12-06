@@ -6,8 +6,8 @@ import pytest
 
 from test_change_impact import prepared
 from test_follow_up import acknowledgement, confirmation, proposal_and_plan
-from provider_directory_truth_layer.follow_up import FollowUp
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.work_queue.follow_up import FollowUp
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('ingestion_recovery_rehearsal', ROOT / 'scripts/rehearse_ingestion_recovery.py')

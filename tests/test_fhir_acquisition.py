@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.fhir_acquisition import Acquisition, Source, LIMITS
-from provider_directory_truth_layer.intake_store import IntakeStore, Conflict, VERSION
-from provider_directory_truth_layer.intake_api import create_workbench
+from provider_data_workbench.intake.fhir_acquisition import Acquisition, Source, LIMITS
+from provider_data_workbench.feeds.intake_store import IntakeStore, Conflict, VERSION
+from provider_data_workbench.intake_api import create_workbench
 
 FIXTURE=Path(__file__).parent/'fixtures/intake/fhir-plannet/north-south.json'
 ATTR={'request_id':'fetch-1','actor':'Synthetic analyst','reason':'Inspect bounded provider evidence','count':1}
@@ -81,10 +81,10 @@ def test_real_http_multipage_retention_assembly_and_acceptance_have_original_pag
     assert receipt['preview']['native']['coverage']['assertion_count']==2
     assert receipt['metadata']['representation']=='derived_assembled_searchset'
     assert receipt['observations']==[] and receipt['linked_cases']==[]
-    from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+    from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
     records=ReconciliationStore(store).preview_input(receipt['id'],receipt['attempt_id'])['items']
     assert all(ref.get('source_pages') for record in records for ref in record['supporting_refs'])
-    from provider_directory_truth_layer.fhir_intake import parse_bundle
+    from provider_data_workbench.intake.fhir_intake import parse_bundle
     assert receipt['preview']['native']['assertions']==parse_bundle(json.dumps(value).encode())['assertions']
     origin=receipt['metadata']['resource_origins']['$.entry[3].resource'][0]
     assert origin['locator']=='$.entry[0].resource'
@@ -280,7 +280,7 @@ def test_repeated_successful_query_retains_delivery_and_reuses_accepted_evidence
 
 
 def test_api_surface_cannot_configure_arbitrary_source_and_downloads_exact_response(setup,monkeypatch):
-    from provider_directory_truth_layer import fhir_acquisition_api
+    from provider_data_workbench.intake import fhir_acquisition_api
     store,service,routes,_,_=setup
     monkeypatch.setattr(fhir_acquisition_api,'Acquisition',lambda s:service)
     client=TestClient(create_workbench(store.path,store.root))
@@ -304,7 +304,7 @@ def test_api_surface_cannot_configure_arbitrary_source_and_downloads_exact_respo
 
 def test_approved_clinic_dataset_does_not_change_during_acquisition(tmp_path,server):
     from test_managed_feed import setup_feed,deliver,approve
-    from provider_directory_truth_layer.intake_store import packed
+    from provider_data_workbench.feeds.intake_store import packed
     base,routes,_=server
     store,feeds,feed,inbox=setup_feed(tmp_path)
     deliver(inbox)
@@ -326,8 +326,8 @@ def test_real_process_death_during_fetch_releases_worker_lock_and_resumes_once(s
 import os,sys
 from datetime import datetime
 from pathlib import Path
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.fhir_acquisition import Acquisition,Source,fetch_response
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.fhir_acquisition import Acquisition,Source,fetch_response
 store=IntakeStore.open_existing(Path(sys.argv[1]),Path(sys.argv[2]))
 def crash(url,limit,timeout):
     fetch_response(url,limit,timeout)
@@ -351,9 +351,9 @@ def test_real_process_death_inside_publication_rolls_back_partial_receipt(setup)
     code='''
 import os,sys
 from pathlib import Path
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.fhir_acquisition import Acquisition,Source
-from provider_directory_truth_layer import fhir_store
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.fhir_acquisition import Acquisition,Source
+from provider_data_workbench.intake import fhir_store
 store=IntakeStore.open_existing(Path(sys.argv[1]),Path(sys.argv[2]))
 fhir_store.preview_from_native=lambda native:os._exit(24)
 Acquisition(store,source=Source(key='synthetic',base=sys.argv[3],test_http=True,interval_seconds=0)).run_once(sys.argv[4])
@@ -384,7 +384,7 @@ def test_each_capture_budget_fails_explicitly_without_publication(setup,monkeypa
 
 def test_active_time_overrun_retains_body_but_cannot_publish(setup,monkeypatch):
     from types import SimpleNamespace
-    from provider_directory_truth_layer import fhir_acquisition
+    from provider_data_workbench.intake import fhir_acquisition
     store,service,_,_,_=setup
     ticks=iter([0,91])
     monkeypatch.setattr(fhir_acquisition,'time',SimpleNamespace(monotonic=lambda:next(ticks)))
@@ -396,7 +396,7 @@ def test_active_time_overrun_retains_body_but_cannot_publish(setup,monkeypatch):
 
 def test_busy_worker_returns_current_state_without_overlapping_network_request(setup):
     store,service,_,_,_=setup
-    from provider_directory_truth_layer.managed_feed import ManagedFeed
+    from provider_data_workbench.feeds.managed_feed import ManagedFeed
     created=service.create({**ATTR,'resource_type':'Location'})
     with ManagedFeed(store).worker_lock() as acquired:
         assert acquired
@@ -576,7 +576,7 @@ def test_source_links_cannot_expand_the_native_id_filter_grammar(setup,query):
 
 
 def test_api_native_id_filter_is_validated_locally_before_any_fetch(setup,monkeypatch):
-    from provider_directory_truth_layer import fhir_acquisition_api
+    from provider_data_workbench.intake import fhir_acquisition_api
     store,service,_,seen,_=setup
     monkeypatch.setattr(fhir_acquisition_api,'Acquisition',lambda _store:service)
     client=TestClient(create_workbench(store.path,store.root))

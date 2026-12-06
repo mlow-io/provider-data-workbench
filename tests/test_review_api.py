@@ -5,8 +5,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.pipeline import run_pipeline
-from provider_directory_truth_layer.review_api import create_app
+from provider_data_workbench.feeds.pipeline import run_pipeline
+from provider_data_workbench.work_queue.review_api import create_app
 
 
 def review_client(tmp_path: Path) -> TestClient:

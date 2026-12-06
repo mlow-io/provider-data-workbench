@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import IntakeStore, digest
+from provider_data_workbench.feeds.intake_store import IntakeStore, digest
 from test_intake_store import csv_bytes, provider
 
 

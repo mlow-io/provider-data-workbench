@@ -1,6 +1,6 @@
 # API Reference
 
-All routes are served by FastAPI (`provider_directory_truth_layer.intake_api:create_workbench`). Stale optimistic-concurrency writes return `409 Conflict`; invalid inputs return `422 Unprocessable Entity`.
+All routes are served by FastAPI (`provider_data_workbench.intake_api:create_workbench`). Stale optimistic-concurrency writes return `409 Conflict`; invalid inputs return `422 Unprocessable Entity`.
 
 ## Operator workbench & schema catalog
 

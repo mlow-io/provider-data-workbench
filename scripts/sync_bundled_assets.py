@@ -9,7 +9,7 @@ import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DESTINATION = ROOT / 'src/provider_directory_truth_layer/assets'
+DESTINATION = ROOT / 'src/provider_data_workbench/assets'
 SOURCES = {
     'qa/sample_provider_directory.csv': 'data/raw/sample_provider_directory.csv',
     'qa/qa_rules.yml': 'config/qa_rules.yml',

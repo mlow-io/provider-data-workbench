@@ -5,9 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
-from provider_directory_truth_layer.field_materialization import FieldMaterialization
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.review_workbook import snapshot, workbook, preview
+from provider_data_workbench.work_queue.field_materialization import FieldMaterialization
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.review_workbook import snapshot, workbook, preview
 from test_field_materialization import fixture
 from test_managed_feed import approve
 from test_review_workbook import sheet_rows

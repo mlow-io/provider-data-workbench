@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.agent_ops_eval import (
+from provider_data_workbench.agent.agent_ops_eval import (
     CASES,
     build_eval_environment,
     evaluate_ops_agent,
@@ -105,7 +105,7 @@ def test_cli_evaluate_ops_agent_and_refuses_overwrite_or_unavailable_model(
         [
             sys.executable,
             "-m",
-            "provider_directory_truth_layer.cli",
+            "provider_data_workbench.cli",
             "evaluate-ops-agent",
             "--root",
             str(out_dir),
@@ -126,7 +126,7 @@ def test_cli_evaluate_ops_agent_and_refuses_overwrite_or_unavailable_model(
         [
             sys.executable,
             "-m",
-            "provider_directory_truth_layer.cli",
+            "provider_data_workbench.cli",
             "evaluate-ops-agent",
             "--root",
             str(out_dir),
@@ -144,7 +144,7 @@ def test_cli_evaluate_ops_agent_and_refuses_overwrite_or_unavailable_model(
         [
             sys.executable,
             "-m",
-            "provider_directory_truth_layer.cli",
+            "provider_data_workbench.cli",
             "evaluate-ops-agent",
             "--root",
             str(tmp_path / "model-eval"),

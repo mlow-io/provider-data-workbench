@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer import fhir_intake as fhir
+from provider_data_workbench.intake import fhir_intake as fhir
 
 FIXTURES = Path(__file__).parent / 'fixtures/intake/fhir-plannet'
 
@@ -182,11 +182,11 @@ def test_contact_name_and_profile_scalar_types_cannot_crash_projection():
 
 
 def test_cli_inspects_without_database_and_refuses_report_overwrite(tmp_path, monkeypatch, capsys):
-    from provider_directory_truth_layer.cli import main
+    from provider_data_workbench.cli import main
     source = FIXTURES / 'north-south.json'
     report = tmp_path / 'inspection.json'
     monkeypatch.setenv('PDTL_ROOT', str(tmp_path / 'not-created'))
-    monkeypatch.setattr('sys.argv', ['provider-truth-layer', 'inspect-fhir', str(source), '--report', str(report)])
+    monkeypatch.setattr('sys.argv', ['provider-workbench', 'inspect-fhir', str(source), '--report', str(report)])
     main()
     original = report.read_bytes()
     assert json.loads(original)['coverage']['assertion_count'] == 2
@@ -199,11 +199,11 @@ def test_cli_inspects_without_database_and_refuses_report_overwrite(tmp_path, mo
 
 
 def test_cli_invalid_envelope_does_not_create_report(tmp_path, monkeypatch):
-    from provider_directory_truth_layer.cli import main
+    from provider_data_workbench.cli import main
     source = tmp_path / 'invalid.json'
     source.write_text('{}')
     report = tmp_path / 'inspection.json'
-    monkeypatch.setattr('sys.argv', ['provider-truth-layer', 'inspect-fhir', str(source), '--report', str(report)])
+    monkeypatch.setattr('sys.argv', ['provider-workbench', 'inspect-fhir', str(source), '--report', str(report)])
     with pytest.raises(SystemExit):
         main()
     assert not report.exists()

@@ -7,10 +7,10 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, VERSION
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, VERSION
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 
 @pytest.fixture
@@ -148,7 +148,7 @@ def test_concurrent_identical_approval_creates_one_decision(scenario):
 
 def test_upgrade_rollback_preserves_populated_comparison_run(scenario, monkeypatch):
     store, _, run = scenario
-    from provider_directory_truth_layer import identity_review
+    from provider_data_workbench.work_queue import identity_review
     before = ReconciliationStore(store).export(run['id'])
     with store.db() as conn:
         from schema_helpers import remove_managed_schema
@@ -226,7 +226,7 @@ def test_changed_rule_or_baseline_requires_new_review_and_bad_types_are_rejected
     assert review.decide(request) == approved
     with pytest.raises(Conflict):
         review.decide({**request, 'request_id': uuid.uuid4().hex})
-    from provider_directory_truth_layer import identity_review
+    from provider_data_workbench.work_queue import identity_review
     monkeypatch.setattr(identity_review, 'RULE_VERSION', 'future-rule')
     assert not review.inspect(run['id'], selected['id'])['inputs_fresh']
     for field in ('actor', 'reason', 'request_id'):

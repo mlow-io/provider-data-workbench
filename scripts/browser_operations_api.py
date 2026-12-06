@@ -6,8 +6,8 @@ import socket
 
 import uvicorn
 
-from provider_directory_truth_layer.operations_rehearsal import rehearse
-from provider_directory_truth_layer.intake_api import create_workbench
+from provider_data_workbench.feeds.operations_rehearsal import rehearse
+from provider_data_workbench.intake_api import create_workbench
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--root', type=Path, required=True)

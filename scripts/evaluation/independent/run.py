@@ -10,8 +10,8 @@ import io
 import json
 from pathlib import Path
 
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 HERE = Path(__file__).resolve().parent
 FIELDS = ['record_id', 'npi', 'provider_name', 'address', 'city', 'state', 'zip', 'phone', 'location_id']

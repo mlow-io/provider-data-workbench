@@ -4,8 +4,8 @@ import csv
 import hashlib
 import io
 
-from provider_directory_truth_layer.demo_samples import SAMPLES, generate, sample_payloads
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.demo_samples import SAMPLES, generate, sample_payloads
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 
 SOURCE = "synthetic-network-demo"

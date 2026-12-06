@@ -8,7 +8,7 @@ import tracemalloc
 
 import pytest
 
-from provider_directory_truth_layer.comparison import RULE_VERSION, cleanse, generate_candidates
+from provider_data_workbench.work_queue.comparison import RULE_VERSION, cleanse, generate_candidates
 
 
 def record(ref='a', source='clinic', **changes):

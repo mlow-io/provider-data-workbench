@@ -36,7 +36,7 @@ Each run grades the final SQLite state and JSON trace on:
 ## Running the evaluation
 
 ```sh
-PYTHONPATH=src python3 -m provider_directory_truth_layer.cli evaluate-ops-agent --root .runtime/ops-eval-1
+PYTHONPATH=src python3 -m provider_data_workbench.cli evaluate-ops-agent --root .runtime/ops-eval-1
 ```
 
 Outputs in `--root`:

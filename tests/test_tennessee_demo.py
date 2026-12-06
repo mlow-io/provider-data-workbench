@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.demo_tennessee import seed_tennessee_demo
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.demo_tennessee import seed_tennessee_demo
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 
 def test_tennessee_seed_populates_overview_directory_and_schema_catalog(tmp_path):

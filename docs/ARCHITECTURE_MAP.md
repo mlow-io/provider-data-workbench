@@ -16,15 +16,15 @@ flowchart LR
     Approved --> Export["5. Approved Directory & Exports<br/>(Network or Single-Clinic XLSX / JSON)"]
 ```
 
-## Five Logical Contexts
+## Five Subpackages (`src/provider_data_workbench/`)
 
-| Context | Primary Modules | Responsibility |
+| Context (`subpackage/`) | Primary Modules | Responsibility |
 |---|---|---|
-| **Intake & Schema Adaptation** | `intake_adapter.py`, `interpretation.py`, `fhir_intake.py`, `domain_signals.py`, `intake_api.py` | Normalizes CSV/XLSX/FHIR R4/NPPES feeds via [`provider-network-intake`](https://github.com/mlow-io/provider-network-intake), enforces CMS Luhn NPI checks, preserves `Dir_Exclude_Flag` semantics, and quarantines invalid rows before candidate creation. |
-| **Feed Governance & Baselines** | `managed_feed.py`, `review_workbook.py`, `intake_store.py`, `export.py` | Holds deliveries that drop active clinic offices or breach row-count thresholds, requires explicit approval transitions, and pins reviewed exports to exact snapshot hashes. |
-| **Work Queue & Phone Corrections** | `field_reconciliation.py`, `field_materialization.py`, `outreach.py`, `workbench_routes.py`, `work_export.py` | Isolates discrepancies to exact `(practitioner, location)` scopes under optimistic version locking and materializes approved phone decisions into a new candidate delivery without touching sibling offices. |
-| **Payer Publication Audit** | `publication_audit.py` (`PublicationAuditService`, `compare`, `extract_published_from_fhir_bundle`) | Compares dated external payer snapshots or saved FHIR Plan-Net Bundles against an approved baseline, blocks false omission defects on `partial`/`unknown` coverage, opens `publication_drift` Work Queue cases, and verifies closed drift on later agreeing snapshots. |
-| **Agent Evaluation & UI** | `agent_ops_tools.py`, `agent_ops_eval.py`, `web/src/pages/*`, `web/src/demo/tennesseeSeed.ts` | Runs the read/propose-only 7-case agent evaluation harness alongside the React + shadcn/ui workbench (backed by FastAPI live routes or the static `?demo=1` in-browser showcase). |
+| **`intake/`** | `intake_adapters.py`, `interpretation.py`, `fhir_intake.py`, `domain_signals.py`, `mcp_server.py` | Normalizes CSV/XLSX/FHIR R4/NPPES feeds via [`provider-network-intake`](https://github.com/mlow-io/provider-network-intake), enforces CMS Luhn NPI checks, preserves `Dir_Exclude_Flag` semantics, and quarantines invalid rows before candidate creation. |
+| **`feeds/`** | `managed_feed.py`, `review_workbook.py`, `intake_store.py`, `export.py` | Holds deliveries that drop active clinic offices or breach row-count thresholds, requires explicit approval transitions, and pins reviewed exports to exact snapshot hashes. |
+| **`work_queue/`** | `field_reconciliation.py`, `field_materialization.py`, `outreach.py`, `work_export.py` | Isolates discrepancies to exact `(practitioner, location)` scopes under optimistic version locking and materializes approved phone decisions into a new candidate delivery without touching sibling offices. |
+| **`publication/`** | `publication_audit.py` (`PublicationAuditService`, `compare`, `extract_published_from_fhir_bundle`) | Compares dated external payer snapshots or saved FHIR Plan-Net Bundles against an approved baseline, blocks false omission defects on `partial`/`unknown` coverage, opens `publication_drift` Work Queue cases, and verifies closed drift on later agreeing snapshots. |
+| **`agent/` + UI** | `agent_ops_tools.py`, `agent_ops_eval.py`, `workbench_routes.py`, `web/src/pages/*` | Runs the read/propose-only 7-case agent evaluation harness alongside the React + shadcn/ui workbench (backed by FastAPI live routes or the static `?demo=1` in-browser showcase). |
 
 ## SQLite Storage Summary (`VERSION = 14`)
 

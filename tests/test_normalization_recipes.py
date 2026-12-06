@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.normalization_recipes import profile_rows, transform_row, validate_recipe
+from provider_data_workbench.intake.normalization_recipes import profile_rows, transform_row, validate_recipe
 
 FIXTURES = Path(__file__).parent / 'fixtures' / 'onboarding'
 
@@ -303,7 +303,7 @@ def test_recipe_phone_suffix_does_not_replace_invalid_supplied_extension_type():
     ('suite', ['04'], 'location'),
 ])
 def test_explicit_recipe_cannot_turn_malformed_fields_into_eligible_identity(field, value, kind):
-    from provider_directory_truth_layer.comparison import generate_candidates
+    from provider_data_workbench.work_queue.comparison import generate_candidates
     original = {'provider_name': 'Alex Example', 'npi': '1000000001', 'suite': '04'}
     original[field] = value
     definition = {'version': 1, 'mapping': {name: name for name in original},

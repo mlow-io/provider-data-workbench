@@ -7,7 +7,7 @@ import hashlib
 import sqlite3
 import pytest
 
-from provider_directory_truth_layer.storage import connect
+from provider_data_workbench.feeds.storage import connect
 
 
 def test_connection_enforces_settings(tmp_path):

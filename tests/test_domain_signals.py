@@ -1,7 +1,7 @@
 """Tests for promoted healthcare domain signals and enriched workbench read models."""
 from __future__ import annotations
 
-from provider_directory_truth_layer.domain_signals import (
+from provider_data_workbench.intake.domain_signals import (
     build_four_gate_evidence,
     classify_phone_conflict,
     classify_regulatory_regimes,
@@ -71,9 +71,9 @@ def test_four_gate_evidence_never_promotes_self_reported_licensure():
 
 def test_seeded_workbench_routes_expose_domain_signals(tmp_path):
     from fastapi.testclient import TestClient
-    from provider_directory_truth_layer.demo_tennessee import seed_tennessee_demo
-    from provider_directory_truth_layer.intake_api import create_workbench
-    from provider_directory_truth_layer.intake_store import IntakeStore
+    from provider_data_workbench.demo_tennessee import seed_tennessee_demo
+    from provider_data_workbench.intake_api import create_workbench
+    from provider_data_workbench.feeds.intake_store import IntakeStore
 
     db_path = tmp_path / "workbench.sqlite3"
     store = IntakeStore(db_path, tmp_path)

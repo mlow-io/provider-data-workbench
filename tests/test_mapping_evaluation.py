@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import REQUIRED
-from provider_directory_truth_layer.mapping_evaluation import evaluate, frozen_corpus, score
+from provider_data_workbench.feeds.intake_store import REQUIRED
+from provider_data_workbench.intake.mapping_evaluation import evaluate, frozen_corpus, score
 
 CORPUS = Path(__file__).parent / 'fixtures/onboarding'
 
@@ -35,7 +35,7 @@ def test_wrong_fax_and_ambiguous_date_are_measured_even_when_schema_valid():
 
 def test_offline_baseline_does_not_read_configured_model_or_overwrite_root(tmp_path, monkeypatch):
     monkeypatch.setenv('PDTL_ASSISTANT_ENABLED', '1'); monkeypatch.setenv('OPENAI_API_KEY', 'synthetic-secret-never-used')
-    from provider_directory_truth_layer import mapping_assistant
+    from provider_data_workbench.intake import mapping_assistant
     monkeypatch.setattr(mapping_assistant.MappingAssistant, 'run_once', lambda *args: pytest.fail('Offline evaluation invoked a model'))
     root = tmp_path / 'baseline'
     result = evaluate(root, CORPUS)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 
 @pytest.fixture

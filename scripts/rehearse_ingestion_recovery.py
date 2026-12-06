@@ -21,9 +21,9 @@ import time
 
 from openpyxl import load_workbook
 
-from provider_directory_truth_layer.follow_up import FollowUp
-from provider_directory_truth_layer.follow_up_export import workbook
-from provider_directory_truth_layer.intake_store import IntakeStore, VERSION, digest
+from provider_data_workbench.work_queue.follow_up import FollowUp
+from provider_data_workbench.work_queue.follow_up_export import workbook
+from provider_data_workbench.feeds.intake_store import IntakeStore, VERSION, digest
 
 
 def require(condition, message):

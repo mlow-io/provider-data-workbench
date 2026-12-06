@@ -9,9 +9,9 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, SCHEMA
-from provider_directory_truth_layer.recurring import MIGRATION_3
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, SCHEMA
+from provider_data_workbench.feeds.recurring import MIGRATION_3
 
 
 SOURCE = "payer:synthetic-roster"
@@ -348,7 +348,7 @@ def test_migration_four_preserves_populated_v3_and_backup(tmp_path):
         assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
         assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     with migrated.db() as conn:
-        from provider_directory_truth_layer.intake_store import VERSION
+        from provider_data_workbench.feeds.intake_store import VERSION
         assert conn.execute("PRAGMA user_version").fetchone()[0] == VERSION
         assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
@@ -358,7 +358,7 @@ def test_migration_four_preserves_populated_v3_and_backup(tmp_path):
 
 
 def test_failed_migration_four_rolls_back_v3_and_retains_original(tmp_path, monkeypatch):
-    from provider_directory_truth_layer import network_store
+    from provider_data_workbench.work_queue import network_store
 
     db = tmp_path / "intake.sqlite3"
     root = tmp_path / "runtime"

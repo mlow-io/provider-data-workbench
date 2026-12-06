@@ -5,10 +5,10 @@ import hashlib
 import pytest
 from openpyxl import load_workbook
 from fastapi.testclient import TestClient
-from provider_directory_truth_layer.intake_store import IntakeStore, Conflict
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.work_export import snapshot, handoff_workbook
-from provider_directory_truth_layer.operations_sql import run
+from provider_data_workbench.feeds.intake_store import IntakeStore, Conflict
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.work_queue.work_export import snapshot, handoff_workbook
+from provider_data_workbench.feeds.operations_sql import run
 
 
 @pytest.fixture

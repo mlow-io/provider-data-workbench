@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore
-from provider_directory_truth_layer.managed_feed import ManagedFeed
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 
 FIXTURES = Path(__file__).parent / 'fixtures' / 'managed_feed'

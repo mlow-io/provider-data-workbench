@@ -66,12 +66,12 @@ def main(argv=None):
     # Seed Tennessee showcase only if this explicitly selected demo root is new.
     db_is_new = not (root/'directory.sqlite3').exists()
     if db_is_new:
-        subprocess.run([sys.executable, '-m', 'provider_directory_truth_layer.cli', 'run', '--as-of',
+        subprocess.run([sys.executable, '-m', 'provider_data_workbench.cli', 'run', '--as-of',
                         '2026-06-26', '--payer-listings', 'data/raw/synthetic_payer_directory_listings.csv'], env=env, check=True)
-    from provider_directory_truth_layer.intake_store import IntakeStore
+    from provider_data_workbench.feeds.intake_store import IntakeStore
     store = IntakeStore(root/'directory.sqlite3', root)
     if db_is_new:
-        from provider_directory_truth_layer.demo_tennessee import seed_tennessee_demo
+        from provider_data_workbench.demo_tennessee import seed_tennessee_demo
         schema_catalog = None
         try:
             from provider_network_intake import CatalogStore
@@ -85,7 +85,7 @@ def main(argv=None):
     processes = []
     try:
         commands = [
-            ('API', [sys.executable, '-m', 'provider_directory_truth_layer.intake_api']),
+            ('API', [sys.executable, '-m', 'provider_data_workbench.intake_api']),
             ('UI', ['npm', 'run', 'dev', '--prefix', 'web', '--', '--host', '127.0.0.1', '--port', '5173', '--strictPort']),
         ]
         for _, command in commands:

@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from openpyxl import Workbook
 
-from provider_directory_truth_layer import intake_store
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore
+from provider_data_workbench.feeds import intake_store
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore
 
 
 @pytest.fixture
@@ -323,7 +323,7 @@ def test_acceptance_version_phone_validation_and_corrected_later_evidence(store)
     receipt = store.receive(csv_bytes([provider(reference_phone='5550100009')]), 'synthetic.csv')
     stale_attempt = receipt['attempt_id']
     newer = store.mapping(receipt['id'], {'delimiter':','})
-    from provider_directory_truth_layer.intake_store import Conflict
+    from provider_data_workbench.feeds.intake_store import Conflict
     with pytest.raises(Conflict, match='Interpretation changed'):
         store.commit(receipt['id'], {'actor':'op','reason':'Stale preview','policy':'valid_rows','expected_attempt':stale_attempt})
     store.commit(receipt['id'], {'actor':'op','reason':'Reviewed','policy':'valid_rows','expected_attempt':newer['attempt_id']})
@@ -340,7 +340,7 @@ def test_acceptance_version_phone_validation_and_corrected_later_evidence(store)
 
 
 def test_real_bounds_formulas_and_formatted_numeric_zip(store):
-    from provider_directory_truth_layer.intake_store import MAX_BYTES
+    from provider_data_workbench.feeds.intake_store import MAX_BYTES
     with pytest.raises(ValueError,match='10 MiB'):
         store.receive(b'x'*(MAX_BYTES+1),'oversize.csv')
     many=csv_bytes([provider(record_id=str(i)) for i in range(20001)])

@@ -11,9 +11,9 @@ import sys
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import IntakeStore, VERSION
-from provider_directory_truth_layer.operations_sql import run
-from provider_directory_truth_layer import storage_backup
+from provider_data_workbench.feeds.intake_store import IntakeStore, VERSION
+from provider_data_workbench.feeds.operations_sql import run
+from provider_data_workbench.feeds import storage_backup
 
 
 def digest(path):

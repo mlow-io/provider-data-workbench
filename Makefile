@@ -3,10 +3,10 @@ export PYTHONPATH := src
 export PDTL_ROOT ?= $(CURDIR)/.runtime/demo
 
 demo:
-	python3 -m provider_directory_truth_layer.cli run --as-of 2026-06-26 --payer-listings data/raw/synthetic_payer_directory_listings.csv
+	python3 -m provider_data_workbench.cli run --as-of 2026-06-26 --payer-listings data/raw/synthetic_payer_directory_listings.csv
 
 fetch-demo:
-	python3 -m provider_directory_truth_layer.cli fetch-npi --city Nashville --state TN --limit 25 --as-of 2026-06-26
+	python3 -m provider_data_workbench.cli fetch-npi --city Nashville --state TN --limit 25 --as-of 2026-06-26
 
 test:
 	python3 -m pytest
@@ -21,10 +21,10 @@ clean:
 	@echo 'Storage is retained. Remove an explicitly selected disposable .runtime directory manually.'
 
 review-api:
-	python3 -m provider_directory_truth_layer.review_api
+	python3 -m provider_data_workbench.work_queue.review_api
 
 remediation-api:
-	python3 -m provider_directory_truth_layer.remediation_api
+	python3 -m provider_data_workbench.work_queue.remediation_api
 
 review-web:
 	cd web && npm run dev

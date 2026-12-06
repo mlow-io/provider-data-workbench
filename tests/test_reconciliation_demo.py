@@ -13,8 +13,8 @@ def test_prepare_demo_owns_new_root_and_exports_complete_run(tmp_path, monkeypat
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     from reconciliation_corpus import build_corpus
-    from provider_directory_truth_layer.intake_store import IntakeStore
-    from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+    from provider_data_workbench.feeds.intake_store import IntakeStore
+    from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
     root = tmp_path / 'demo'
     manifest = module.prepare(root, build_corpus(seed=42, entities=10))

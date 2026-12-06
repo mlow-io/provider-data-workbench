@@ -7,7 +7,7 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 import pytest
 
-from provider_directory_truth_layer import follow_up_export
+from provider_data_workbench.work_queue import follow_up_export
 
 
 def selected_plan():

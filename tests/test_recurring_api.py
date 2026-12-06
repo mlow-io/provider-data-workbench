@@ -4,7 +4,7 @@ import csv
 
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.intake_api import create_workbench
+from provider_data_workbench.intake_api import create_workbench
 
 
 def csv_payload(count=1, phone='5550100000'):

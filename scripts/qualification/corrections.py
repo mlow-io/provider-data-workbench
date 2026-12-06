@@ -14,13 +14,13 @@ from uuid import uuid4
 from openpyxl import load_workbook
 
 from serve import seed
-from provider_directory_truth_layer.field_materialization import FieldMaterialization
-from provider_directory_truth_layer.field_reconciliation import FieldReconciliation
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_store import IntakeStore, packed
-from provider_directory_truth_layer.managed_feed import ManagedFeed
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
-from provider_directory_truth_layer.review_workbook import preview, snapshot, workbook
+from provider_data_workbench.work_queue.field_materialization import FieldMaterialization
+from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.feeds.intake_store import IntakeStore, packed
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
+from provider_data_workbench.feeds.review_workbook import preview, snapshot, workbook
 
 ATTR = {'actor': 'Synthetic qualification operator', 'reason': 'Review synthetic correction'}
 NEW_PHONE = '6155559999'

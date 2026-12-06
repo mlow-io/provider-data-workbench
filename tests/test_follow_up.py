@@ -11,11 +11,11 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
 from test_change_impact import prepared, payload, approve
-from provider_directory_truth_layer.change_impact import ChangeImpact
-from provider_directory_truth_layer.follow_up import FollowUp
-from provider_directory_truth_layer.follow_up_export import workbook
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, VERSION
+from provider_data_workbench.work_queue.change_impact import ChangeImpact
+from provider_data_workbench.work_queue.follow_up import FollowUp
+from provider_data_workbench.work_queue.follow_up_export import workbook
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, VERSION
 
 
 def proposal_and_plan(p,**extra):
@@ -211,7 +211,7 @@ def test_exports_are_complete_literal_snapshot_pinned_and_read_only(prepared):
 
 def test_schema9_failure_backup_upgrade_preserves_proposals_and_fields(prepared,monkeypatch):
     p=prepared;store=p['store']
-    from provider_directory_truth_layer import follow_up
+    from provider_data_workbench.work_queue import follow_up
     proposal,plan=proposal_and_plan(p)
     before=ChangeImpact(store).get(proposal['id'])
     with store.db() as conn:
@@ -237,9 +237,9 @@ def test_schema9_failure_backup_upgrade_preserves_proposals_and_fields(prepared,
 def refresh_explicit_reviews(p,extra_receipts=()):
     """Enact the same frozen human labels on current/extra retained deliveries."""
     from test_change_impact import evaluation
-    from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
-    from provider_directory_truth_layer.identity_review import IdentityReview
-    from provider_directory_truth_layer.field_reconciliation import FieldReconciliation
+    from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
+    from provider_data_workbench.work_queue.identity_review import IdentityReview
+    from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation
     store=p['store'];comparison=ReconciliationStore(store)
     receipts=[*p['receipts'].values(),*extra_receipts]
     run=comparison.create_run({'inputs':[{'receipt_id':r['id'],'attempt_id':r['attempt_id']} for r in receipts],
@@ -284,7 +284,7 @@ def test_repeat_deliveries_deduplicate_only_valid_unique_native_target_keys(prep
 
 
 def test_follow_up_queue_filters_case_context_and_network_handoffs_preserve_typed_scope(prepared):
-    from provider_directory_truth_layer.work_export import snapshot,handoff_workbook
+    from provider_data_workbench.work_queue.work_export import snapshot, handoff_workbook
     p=prepared;store=p['store'];service=FollowUp(store)
     proposal,plan=proposal_and_plan(p);saved=service.confirm(confirmation(proposal,plan))
     all_cases=store.work(location_id=p['office'])['items']
@@ -310,7 +310,7 @@ def test_follow_up_queue_filters_case_context_and_network_handoffs_preserve_type
 
 
 def test_ambiguous_legacy_cases_require_explicit_selection_without_duplicate_creation(prepared):
-    from provider_directory_truth_layer.intake_store import packed,now
+    from provider_data_workbench.feeds.intake_store import packed, now
     p=prepared;store=p['store'];payer=p['receipts']['payer']
     accepted=store.commit(payer['id'],{'policy':'valid_rows','expected_attempt':payer['attempt_id'],'actor':'Fixture operator','reason':'Accept legacy work evidence'})
     refresh_explicit_reviews(p)

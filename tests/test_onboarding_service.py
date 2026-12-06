@@ -9,9 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore, Conflict, VERSION
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore, Conflict, VERSION
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 
 FIELDS = ['record_id', 'npi', 'provider_name', 'address', 'city', 'state', 'zip', 'phone', 'location_id']
@@ -214,7 +214,7 @@ def test_recipe_json_duplicate_policy_matches_pure_preview_and_applied_attempt(s
 
 
 def test_failed_recipe_migration_rolls_back_and_preserves_v4_receipt(store, monkeypatch):
-    from provider_directory_truth_layer import onboarding_service
+    from provider_data_workbench.intake import onboarding_service
     receipt = store.receive(payload([GOOD]), 'retained.csv')
     with store.db() as conn:
         from schema_helpers import remove_managed_schema

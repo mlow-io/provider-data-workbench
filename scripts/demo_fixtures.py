@@ -1,6 +1,6 @@
 """Compatibility entry point for the shared synthetic fixture contract."""
 from pathlib import Path
-from provider_directory_truth_layer.demo_samples import generate
+from provider_data_workbench.demo_samples import generate
 
 if __name__ == '__main__':
     import sys

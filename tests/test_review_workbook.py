@@ -6,9 +6,9 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict
-from provider_directory_truth_layer.review_workbook import snapshot, workbook
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict
+from provider_data_workbench.feeds.review_workbook import snapshot, workbook
 from test_managed_feed import approve, deliver, setup_feed
 
 
@@ -159,7 +159,7 @@ def test_all_rows_export_beyond_preview_cap(tmp_path):
 
 
 def test_work_context_is_one_database_snapshot(tmp_path, monkeypatch):
-    from provider_directory_truth_layer import review_workbook
+    from provider_data_workbench.feeds import review_workbook
     store, _, _, _, version = ready(tmp_path)
     original = review_workbook.decode
     def concurrent_update(row):
@@ -180,7 +180,7 @@ def test_work_context_is_one_database_snapshot(tmp_path, monkeypatch):
 def test_record_grain_and_office_namespaces_do_not_invent_clinician_identity(tmp_path):
     import hashlib
     import json
-    from provider_directory_truth_layer.onboarding_service import OnboardingService
+    from provider_data_workbench.intake.onboarding_service import OnboardingService
     from test_managed_feed import ATTR, FIELDS
 
     store, service, first_feed, first_inbox = setup_feed(tmp_path)
@@ -268,7 +268,7 @@ def test_record_grain_and_office_namespaces_do_not_invent_clinician_identity(tmp
 
 
 def test_bounded_preview_keeps_full_snapshot_counts_and_download_scope(tmp_path):
-    from provider_directory_truth_layer.review_workbook import preview
+    from provider_data_workbench.feeds.review_workbook import preview
     store, _, _, _, version = ready(tmp_path)
     whole = snapshot(store.path, version)
     sample = preview(store.path, version, limit=1)

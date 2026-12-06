@@ -9,9 +9,9 @@ from collections import defaultdict
 from openpyxl import load_workbook
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.demo_samples import sample_payloads
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.intake_api import create_workbench
+from provider_data_workbench.demo_samples import sample_payloads
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake_api import create_workbench
 
 
 def sheet_rows(workbook, name):

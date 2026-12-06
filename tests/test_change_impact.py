@@ -10,12 +10,12 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.change_impact import ChangeImpact, normalized_value
-from provider_directory_truth_layer.field_reconciliation import FieldReconciliation
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, VERSION
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.work_queue.change_impact import ChangeImpact, normalized_value
+from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, VERSION
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location('impact_fixture_setup',ROOT/'scripts/evaluate_change_impact.py')
@@ -203,7 +203,7 @@ def test_api_pages_errors_and_preview_do_not_create_work(prepared):
 
 def test_populated_schema8_upgrade_failure_backup_and_reopen(prepared,monkeypatch):
     p=prepared;store=p['store']
-    from provider_directory_truth_layer import change_impact
+    from provider_data_workbench.work_queue import change_impact
     before=FieldReconciliation(store).inspect(p['person'],p['office'])
     with store.db() as conn:
         from schema_helpers import remove_managed_schema

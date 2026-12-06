@@ -11,11 +11,11 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer import mapping_model
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, REQUIRED, VERSION, packed
-from provider_directory_truth_layer.mapping_assistant import Configuration, MappingAssistant
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.intake import mapping_model
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, REQUIRED, VERSION, packed
+from provider_data_workbench.intake.mapping_assistant import Configuration, MappingAssistant
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 
 DATA = (b'record_id,npi,provider_name,address,city,state,zip,phone,location_id\n'
         b'SYN-001,1000000001,Synthetic Clinician,10 Example St,Example,MA,02108,6175550100,NORTH\n')
@@ -246,8 +246,8 @@ def test_real_process_death_during_call_has_no_automatic_billable_retry(setup):
     code = '''
 import os,sys
 from pathlib import Path
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.mapping_assistant import MappingAssistant,Configuration
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.mapping_assistant import MappingAssistant,Configuration
 store=IntakeStore.open_existing(Path(sys.argv[1]),Path(sys.argv[2]))
 def crash(*args):os._exit(23)
 MappingAssistant(store,configuration=Configuration(enabled=True,api_key='synthetic'),transport=crash).run_once(sys.argv[3],sys.argv[4])
@@ -266,9 +266,9 @@ def test_real_process_death_in_proposal_transaction_rolls_back_and_resumes_respo
     code = '''
 import os,sys
 from pathlib import Path
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.mapping_assistant import MappingAssistant,Configuration
-from provider_directory_truth_layer.onboarding_service import OnboardingService
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.intake.mapping_assistant import MappingAssistant,Configuration
+from provider_data_workbench.intake.onboarding_service import OnboardingService
 store=IntakeStore.open_existing(Path(sys.argv[1]),Path(sys.argv[2]))
 original=OnboardingService._save_proposal
 def crash(self,*args):
@@ -288,7 +288,7 @@ MappingAssistant(store,configuration=Configuration(enabled=True,api_key='synthet
 
 def test_schema12_upgrade_and_api_packet_keep_source_and_run_ownership(setup, monkeypatch):
     from schema_helpers import remove_assistant_schema
-    from provider_directory_truth_layer import mapping_assistant_api
+    from provider_data_workbench.intake import mapping_assistant_api
     store, receipt, service, _ = setup
     with store.db() as conn:
         remove_assistant_schema(conn); conn.execute('PRAGMA user_version=12')

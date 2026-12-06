@@ -10,8 +10,8 @@ import sys
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import SCHEMA
-from provider_directory_truth_layer.operations_sql import run
+from provider_data_workbench.feeds.intake_store import SCHEMA
+from provider_data_workbench.feeds.operations_sql import run
 
 
 def _hash(path: Path) -> str:
@@ -129,7 +129,7 @@ def test_synthetic_demo_is_reproducible_and_refuses_existing_root(tmp_path):
     assert [(row['timing'], row['linked_observation_count']) for row in rows] == [('overdue', 2), ('due_today', 2)]
     assert rows[0]['case_id'] == details['north_case_id']
     assert len(run(db, 'lineage', case_id=details['north_case_id'])) == 2
-    report = subprocess.run([sys.executable, '-m', 'provider_directory_truth_layer.operations_sql',
+    report = subprocess.run([sys.executable, '-m', 'provider_data_workbench.feeds.operations_sql',
                              '--db', str(db), 'phone-review', '--as-of', details['as_of'], '--overdue-only'],
                             cwd=repo, env=env, capture_output=True, text=True, check=True)
     assert [row['case_id'] for row in json.loads(report.stdout)] == [details['north_case_id']]
@@ -197,7 +197,7 @@ def test_cli_and_open_wal_remain_read_only(operations_db):
     source_root = Path(__file__).resolve().parents[1]
     env = {**os.environ, "PYTHONPATH": str(source_root / "src")}
     help_result = subprocess.run(
-        [sys.executable, "-m", "provider_directory_truth_layer.operations_sql", "--help"],
+        [sys.executable, "-m", "provider_data_workbench.feeds.operations_sql", "--help"],
         cwd=source_root, env=env, capture_output=True, text=True, check=True,
     )
     assert "compare" in help_result.stdout
@@ -209,7 +209,7 @@ def test_cli_and_open_wal_remain_read_only(operations_db):
         tracked = [path for path in (db, Path(str(db) + "-wal"), artifact) if path.exists()]
         before = {path: _hash(path) for path in tracked}
         result = subprocess.run(
-            [sys.executable, "-m", "provider_directory_truth_layer.operations_sql", "--db", str(db),
+            [sys.executable, "-m", "provider_data_workbench.feeds.operations_sql", "--db", str(db),
              "compare", "--left-attempt", "a1", "--right-attempt", "a2"],
             cwd=source_root, env=env, capture_output=True, text=True, check=True,
         )

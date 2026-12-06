@@ -1,7 +1,10 @@
 import pandas as pd
 
-from provider_directory_truth_layer.normalize import (
-    normalize_address, normalize_phone, normalize_provider_frame, normalize_text,
+from provider_data_workbench.intake.normalize import (
+    normalize_address,
+    normalize_phone,
+    normalize_provider_frame,
+    normalize_text,
 )
 
 

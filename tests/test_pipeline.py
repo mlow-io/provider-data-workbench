@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from provider_directory_truth_layer.pipeline import run_pipeline
-from provider_directory_truth_layer.cli import build_parser
+from provider_data_workbench.feeds.pipeline import run_pipeline
+from provider_data_workbench.cli import build_parser
 
 
 def test_payer_listings_are_opt_in_for_run_and_public_fetch_commands():

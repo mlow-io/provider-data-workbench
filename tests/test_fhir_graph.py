@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from provider_directory_truth_layer.fhir_intake import NETWORK_PROFILE, parse_bundle
-from provider_directory_truth_layer.intake_store import IntakeStore, packed
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.intake.fhir_intake import NETWORK_PROFILE, parse_bundle
+from provider_data_workbench.feeds.intake_store import IntakeStore, packed
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 FIXTURES = Path(__file__).parent / 'fixtures/intake/fhir-plannet'
 PAYLOAD = (FIXTURES / 'profile-graph.json').read_bytes()
@@ -56,7 +56,8 @@ def test_network_classification_requires_the_declared_supported_profile(canonica
 
 
 def test_v1_attempt_and_observations_survive_explicit_v2_reinterpretation(tmp_path, monkeypatch):
-    from provider_directory_truth_layer import fhir_intake, fhir_store
+    from provider_data_workbench.intake import fhir_intake
+    from provider_data_workbench.intake import fhir_store
     value = json.loads(PAYLOAD); value['entry'][3]['resource']['meta']['profile'] = [NETWORK_PROFILE]
     raw = packed(value).encode()
     store = IntakeStore(tmp_path/'graph.sqlite3', tmp_path)
@@ -87,9 +88,9 @@ def test_v1_attempt_and_observations_survive_explicit_v2_reinterpretation(tmp_pa
 
 
 def test_profile_graph_reaches_reviewed_north_export_without_changing_south(tmp_path):
-    from provider_directory_truth_layer.identity_review import IdentityReview
-    from provider_directory_truth_layer.field_reconciliation import FieldReconciliation, workbook
-    from provider_directory_truth_layer.operations_rehearsal import link, xlsx_payload
+    from provider_data_workbench.work_queue.identity_review import IdentityReview
+    from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation, workbook
+    from provider_data_workbench.feeds.operations_rehearsal import link, xlsx_payload
     store = IntakeStore(tmp_path/'graph.sqlite3', tmp_path)
     native = store.receive(PAYLOAD, 'profile-graph.json', source='synthetic-profile-graph', profile='fhir-plannet-r4')
     accepted = store.commit(native['id'], request(native))

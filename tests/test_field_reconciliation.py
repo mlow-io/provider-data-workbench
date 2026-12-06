@@ -11,11 +11,11 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
-from provider_directory_truth_layer.field_reconciliation import FieldReconciliation, workbook
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, VERSION
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation, workbook
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, VERSION
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 
 def approve(review, run, candidate, **target):
@@ -180,7 +180,7 @@ def test_concurrent_identical_field_request_creates_one_decision(scenario):
 
 def test_migration_failure_reopen_backup_preserves_populated_reviewed_links(scenario,monkeypatch):
     store,_,_,person,locations=scenario
-    from provider_directory_truth_layer import field_reconciliation
+    from provider_data_workbench.work_queue import field_reconciliation
     before=IdentityReview(store).identity('clinician',person)
     with store.db() as conn:
         from schema_helpers import remove_managed_schema
@@ -288,7 +288,7 @@ def test_unlinked_source_and_unchosen_location_do_not_enter_field_scope(scenario
     assert after==before
     assert not any(option['source']=='payer:PINE' for field in after['fields'] for option in field['options'])
     # An unrelated newly created location is not an inferred association for this clinician.
-    from provider_directory_truth_layer.network_store import create_catalog
+    from provider_data_workbench.work_queue.network_store import create_catalog
     unrelated=create_catalog(store,'locations',{'label':'Unlinked office','actor':'Reviewer','reason':'Separate office'})
     empty=service.inspect(person,unrelated['id'])
     assert empty['total']==0 and not empty['inputs_fresh']

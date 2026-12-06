@@ -1,4 +1,4 @@
-from provider_directory_truth_layer.npi_api import map_npi_record, npi_records_to_frame
+from provider_data_workbench.intake.npi_api import map_npi_record, npi_records_to_frame
 
 
 def test_map_npi_record_uses_location_address_and_primary_taxonomy():

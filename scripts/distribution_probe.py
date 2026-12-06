@@ -20,16 +20,16 @@ def main():
     root.mkdir(mode=0o700)
     os.chdir(root)
     os.environ['PDTL_ROOT'] = str(root/'default-storage')
-    import provider_directory_truth_layer as package
-    from provider_directory_truth_layer.operations_rehearsal import xlsx_payload
-    from provider_directory_truth_layer.operations_sql import run as sql
-    from provider_directory_truth_layer.intake_store import IntakeStore
-    from provider_directory_truth_layer.managed_feed import ManagedFeed
+    import provider_data_workbench as package
+    from provider_data_workbench.feeds.operations_rehearsal import xlsx_payload
+    from provider_data_workbench.feeds.operations_sql import run as sql
+    from provider_data_workbench.feeds.intake_store import IntakeStore
+    from provider_data_workbench.feeds.managed_feed import ManagedFeed
 
     installed = Path(package.__file__).resolve()
     require(installed.is_relative_to(Path(sys.prefix).resolve()) and 'site-packages' in installed.parts,
             'Import did not come from the isolated installed distribution')
-    executable = Path(sys.executable).with_name('provider-truth-layer' + ('.exe' if os.name == 'nt' else ''))
+    executable = Path(sys.executable).with_name('provider-workbench' + ('.exe' if os.name == 'nt' else ''))
 
     def command(*arguments, expected=0):
         result = subprocess.run([str(executable), *map(str, arguments)], capture_output=True, text=True, timeout=120)

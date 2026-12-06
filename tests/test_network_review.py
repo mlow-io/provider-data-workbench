@@ -10,9 +10,9 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 import pytest
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.operations_sql import run as run_operations
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.feeds.operations_sql import run as run_operations
 
 
 SOURCE = "payer:n3-synthetic"

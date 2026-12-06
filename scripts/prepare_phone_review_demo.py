@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 
 def prepare(root: Path) -> dict:

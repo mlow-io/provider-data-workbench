@@ -16,10 +16,10 @@ from pathlib import Path
 import tempfile
 import uuid
 
-from provider_directory_truth_layer.field_reconciliation import FieldReconciliation
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 REVIEW = {"actor": "Synthetic impact evaluator", "reason": "Explicitly enact independently authored fixture relationships"}
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,7 +173,7 @@ def prepare_reviewed_case(root: Path, fixture: dict):
 
 
 def evaluate_fixture(root: Path, fixture_path: Path):
-    from provider_directory_truth_layer.change_impact import ChangeImpact
+    from provider_data_workbench.work_queue.change_impact import ChangeImpact
     original = fixture_path.read_bytes()
     fixture = json.loads(original)
     prepared = prepare_reviewed_case(root, fixture)

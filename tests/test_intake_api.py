@@ -1,6 +1,6 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
-from provider_directory_truth_layer.intake_api import create_workbench
+from provider_data_workbench.intake_api import create_workbench
 
 CSV = b'record_id,npi,provider_name,address,city,state,zip,phone,location_id,reference_phone\nA,1234567890,Synthetic Example,1 Main St,Boston,MA,02108,6175550100,L1,6175550199\nB,,Malformed,2 Main St,Boston,MA,02108,123,L2,6175550199\n'
 
@@ -44,7 +44,7 @@ def test_failed_receipt_can_be_retried_and_links_are_assertions(tmp_path):
 
 
 def test_failed_public_envelope_retained_and_stale_preview_rejected(tmp_path, monkeypatch):
-    from provider_directory_truth_layer import intake_adapters
+    from provider_data_workbench.intake import intake_adapters
     def fail(*args):
         raise intake_adapters.PublicFetchError('Source API failed',payload=b'{"Errors":[{"description":"upstream unavailable"}]}',metadata={'http_status':503,'error':'Source API failed'},source='nppes',profile='nppes',label='Failed response')
     monkeypatch.setattr(intake_adapters,'fetch_public',fail)
@@ -62,7 +62,7 @@ def test_failed_public_envelope_retained_and_stale_preview_rejected(tmp_path, mo
 
 
 def test_public_lookup_replays_retained_bytes_without_second_network_read(tmp_path, monkeypatch):
-    from provider_directory_truth_layer import intake_adapters
+    from provider_data_workbench.intake import intake_adapters
     import json
     calls=[]
     def fetch(*args):

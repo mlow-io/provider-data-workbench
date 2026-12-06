@@ -4,12 +4,12 @@ import uuid
 
 import pytest
 
-from provider_directory_truth_layer.field_materialization import FieldMaterialization
-from provider_directory_truth_layer.field_reconciliation import FieldReconciliation
-from provider_directory_truth_layer.identity_review import IdentityReview
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, packed
-from provider_directory_truth_layer.managed_feed import ManagedFeed
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.work_queue.field_materialization import FieldMaterialization
+from provider_data_workbench.work_queue.field_reconciliation import FieldReconciliation
+from provider_data_workbench.work_queue.identity_review import IdentityReview
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, packed
+from provider_data_workbench.feeds.managed_feed import ManagedFeed
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 from test_managed_feed import setup_feed, deliver, approve
 from test_field_reconciliation import approve as approve_link
 
@@ -96,7 +96,7 @@ def test_stale_decision_and_wrong_scope_rejected(tmp_path):
 
 def test_http_contract_and_derived_job_boundary(tmp_path):
     from fastapi.testclient import TestClient
-    from provider_directory_truth_layer.intake_api import create_workbench
+    from provider_data_workbench.intake_api import create_workbench
 
     store, feeds, feed, base, payload, _, _ = fixture(tmp_path)
     client = TestClient(create_workbench(store.path, store.root, demo=False))

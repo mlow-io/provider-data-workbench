@@ -9,10 +9,10 @@ import pytest
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
-from provider_directory_truth_layer import work_export
-from provider_directory_truth_layer.demo_samples import SAMPLES, sample_payloads
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.work_queue import work_export
+from provider_data_workbench.demo_samples import SAMPLES, sample_payloads
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 
 def provider(**changes):

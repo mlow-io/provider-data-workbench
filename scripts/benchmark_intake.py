@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 count = int(sys.argv[1]) if len(sys.argv)>1 else 1000
 root = Path(tempfile.mkdtemp(prefix='benchmark-'))

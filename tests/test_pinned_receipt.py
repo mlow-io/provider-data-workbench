@@ -8,8 +8,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
 
 
 @pytest.fixture

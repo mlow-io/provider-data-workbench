@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 from reconciliation_corpus import build_corpus, load_labeled_fixture
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 
 def prepare(root: Path, corpus: dict):

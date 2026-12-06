@@ -6,9 +6,9 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, VERSION
-from provider_directory_truth_layer.reconciliation_store import ReconciliationStore
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, VERSION
+from provider_data_workbench.work_queue.reconciliation_store import ReconciliationStore
 
 
 def row(**extra):
@@ -109,7 +109,7 @@ def test_input_type_declarations_scope_and_candidate_limits(store, monkeypatch):
         create(service, a, same_source)
     with pytest.raises(ValueError, match='conflicts'):
         service.create_run({'inputs': [{**selection(a), 'entity_kind': 'organization'}, selection(b)], 'actor': 'R', 'reason': 'Conflict'})
-    monkeypatch.setattr('provider_directory_truth_layer.reconciliation_store.MAX_CANDIDATES', 0)
+    monkeypatch.setattr('provider_data_workbench.work_queue.reconciliation_store.MAX_CANDIDATES', 0)
     with pytest.raises(ValueError, match='cap exceeded'):
         create(service, a, b)
     assert service.runs()['total'] == 0
@@ -136,8 +136,8 @@ def test_http_run_history_paging_unknown_and_freshness(tmp_path):
 
 
 def test_schema_five_upgrade_and_injected_failure_preserve_recipe_history(store, monkeypatch):
-    from provider_directory_truth_layer import reconciliation_store
-    from provider_directory_truth_layer.onboarding_service import OnboardingService
+    from provider_data_workbench.work_queue import reconciliation_store
+    from provider_data_workbench.intake.onboarding_service import OnboardingService
     receipt = receive(store, 'clinic')
     onboarding = OnboardingService(store)
     fields = ['npi', 'provider_name', 'address', 'city', 'state', 'zip', 'phone']
@@ -260,7 +260,7 @@ def test_interactive_sampling_bounds_malformed_containers_but_export_retains_the
 @pytest.mark.parametrize('masked', [None, 'unknown', {}, 'clinician'])
 @pytest.mark.parametrize('profile', ['flat','nppes'])
 def test_entity_discriminator_aliases_cannot_mask_known_organization(masked,profile):
-    from provider_directory_truth_layer.comparison_inputs import entity_kind
+    from provider_data_workbench.work_queue.comparison_inputs import entity_kind
     original={'entity_type':masked,'enumeration_type':'NPI-2'}
     expected='unknown' if masked=='clinician' else 'organization'
     assert entity_kind(original,profile)==expected

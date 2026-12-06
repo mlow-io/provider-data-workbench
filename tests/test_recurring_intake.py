@@ -8,7 +8,7 @@ import sqlite3
 
 import pytest
 
-from provider_directory_truth_layer.intake_store import Conflict, IntakeStore, SCHEMA, VERSION
+from provider_data_workbench.feeds.intake_store import Conflict, IntakeStore, SCHEMA, VERSION
 
 
 SOURCE = "clinic:recurring-fixture"

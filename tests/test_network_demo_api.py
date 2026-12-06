@@ -1,9 +1,9 @@
 """The guided network setup is explicit, demo-only and never accepts/overwrites work."""
 import sqlite3
 from fastapi.testclient import TestClient
-from provider_directory_truth_layer.intake_api import create_workbench
-from provider_directory_truth_layer.intake_store import IntakeStore
-from provider_directory_truth_layer.demo_network import SOURCE
+from provider_data_workbench.intake_api import create_workbench
+from provider_data_workbench.feeds.intake_store import IntakeStore
+from provider_data_workbench.demo_network import SOURCE
 
 
 def test_setup_is_demo_only_explicit_idempotent_and_preserves_reviewed_binding(tmp_path):
