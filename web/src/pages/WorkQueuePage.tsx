@@ -195,7 +195,7 @@ export function WorkQueuePage() {
         id: "discrepancy",
         header: "Discrepancy & next action",
         cell: ({ row }) => (
-          <div className="flex max-w-xs flex-col gap-0.5 xl:max-w-sm">
+          <div className="flex max-w-md flex-col gap-0.5 xl:max-w-xl xl:min-w-[390px]">
             <span className="whitespace-normal font-medium text-foreground">{row.original.issue}</span>
             <span className="text-xs text-muted-foreground">
               {compactDiff(row.original)}
@@ -283,7 +283,7 @@ export function WorkQueuePage() {
   const ov = overviewQuery.data;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           Provider Discrepancy Work Queue
@@ -539,7 +539,7 @@ export function WorkQueuePage() {
                     onClick={() => openCase(row.original.id)}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
+                      <TableCell key={cell.id} className="py-2">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}

@@ -51,5 +51,9 @@ The static build runs entirely in-browser against the same Middle Tennessee show
 4. **Deliveries & Export:**
    - Compare **`v2` (Held Candidate)** against **`v1` (Approved · Active)**. Notice why `v2` is held: the incoming delivery dropped **Franklin Cool Springs Clinic (`FRNK-WEST`)** and included one malformed row, so `v1` stays live for downstream consumers.
    - Click **Export Approved Roster** on `v1`, toggle between **Entire Network (15 listings)** and **Single Clinic (`NASH-MAIN`)**, preview exact counts, and download the snapshot-pinned file.
+   - Switch to the **Payer Publication Audit** tab on approved `v1`:
+     - Run **Volunteer PPO — Stale Snapshot (`full`)** to compare the approved baseline against a stale payer directory: confirm address mismatches (`differs`) and a `full`-snapshot omission (`missing from full snapshot`), then click **Open Work Queue Case** on a drift finding.
+     - Load **MidSouth MA — Partial Snapshot (`partial`)** and run the audit again: omitted listings report `inconclusive` (`missing from partial or unknown snapshot`) with case opening intentionally blocked.
+     - Load **Volunteer PPO — Updated Snapshot (`full`)** and run the audit to match all listings and click **Verify Open Case** to close the Work Queue drift case with an audit timeline event.
 5. **Provider Directory:**
    - Search across Nashville, Franklin, Brentwood, Murfreesboro, and Hendersonville clinics, verify green **Luhn Valid** NPI badges, and jump directly from an open-issue badge back to its Work Queue case.

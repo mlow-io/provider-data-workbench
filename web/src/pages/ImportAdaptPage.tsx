@@ -84,7 +84,7 @@ export function ImportAdaptPage() {
   const [session, setSession] = useState<IntakeSession | null>(null);
   const [draftMapping, setDraftMapping] = useState<Record<string, string>>({});
   const [uploadSource, setUploadSource] = useState("cumberland-clinic");
-  const [reviewer, setReviewer] = useState("M. Brooks");
+  const [reviewer, setReviewer] = useState("K. Patel");
   const [reviewNote, setReviewNote] = useState(
     "Verified header mapping and Dir_Exclude_Flag=Y suppression semantics"
   );
@@ -212,7 +212,7 @@ export function ImportAdaptPage() {
       const saved = await dataClient.saveAndReviewVariant({
         receiptId: session.receipt_id,
         definition: def,
-        actor: reviewer.trim() || "M. Brooks",
+        actor: reviewer.trim() || "K. Patel",
         reason: reviewNote.trim() || "Reviewed source column mapping",
         expectedAttempt: session.attempt_id,
         expectedCatalogRevision: session.schema_inspection.catalog_revision,
@@ -257,7 +257,7 @@ export function ImportAdaptPage() {
         profile: session.profile,
         state: session.state,
         schemaMapping: draftMapping,
-        actor: reviewer.trim() || "M. Brooks",
+        actor: reviewer.trim() || "K. Patel",
         reason: "Accepted reviewed valid roster rows to staging",
       });
       setSession((prev) => (prev ? { ...prev, state: "committed" } : null));

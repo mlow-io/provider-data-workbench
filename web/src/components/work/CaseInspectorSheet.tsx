@@ -104,13 +104,13 @@ export function CaseInspectorSheet({
 }: CaseInspectorSheetProps) {
   const actions = useMemo(() => (caseDetail ? allowedActionsFor(caseDetail) : []), [caseDetail]);
   const [action, setAction] = useState<CaseActionInput["action"]>("triage");
-  const [actor, setActor] = useState("M. Brooks");
+  const [actor, setActor] = useState("K. Patel");
   const [reason, setReason] = useState("");
   const [proposalPhone, setProposalPhone] = useState("");
   const [observedPhone, setObservedPhone] = useState("");
   const [submissionRef, setSubmissionRef] = useState("");
   const [verificationNote, setVerificationNote] = useState("");
-  const [owner, setOwner] = useState("M. Brooks");
+  const [owner, setOwner] = useState("Directory Ops");
   const [followUp, setFollowUp] = useState("");
   const [outreachOutcome, setOutreachOutcome] = useState<
     "no_answer" | "message_left" | "response_received"
@@ -134,14 +134,14 @@ export function CaseInspectorSheet({
     setVerificationNote("");
     setReason("");
     setOutreachSummary("");
-    setOwner(caseDetail.owner ?? "M. Brooks");
+    setOwner(caseDetail.owner ?? "Directory Ops");
     setFollowUp(caseDetail.follow_up ?? "");
   }, [caseDetail?.id, caseDetail?.status, caseDetail?.version]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!caseDetail) return;
-    const cleanActor = actor.trim() || "M. Brooks";
+    const cleanActor = actor.trim() || "K. Patel";
     const cleanReason =
       reason.trim() ||
       (action === "triage"
@@ -161,7 +161,7 @@ export function CaseInspectorSheet({
         expected_version: caseDetail.version,
       };
       if (action === "assign") {
-        payload.owner = owner.trim() || "M. Brooks";
+        payload.owner = owner.trim() || "Directory Ops";
         if (followUp) payload.follow_up = followUp;
       } else if (action === "approve") {
         payload.proposal = proposalPhone;

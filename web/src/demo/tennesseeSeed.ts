@@ -12,6 +12,10 @@ import type {
   PhoneReviewScope,
   PhoneSourceOption,
   PhoneValue,
+  PublicationAuditAddress,
+  PublicationAuditFinding,
+  PublicationAuditRun,
+  RunPublicationAuditInput,
   SchemaCatalogStatus,
   SchemaVariantSummary,
   SourceSchemaInspection,
@@ -160,6 +164,7 @@ interface DemoState {
   phoneScopes: DemoPhoneScope[];
   /** Request key → result, so a retried request returns its original outcome. */
   phoneRequests: Record<string, { hash: string; versionId?: string }>;
+  publicationAudits: PublicationAuditRun[];
 }
 
 const OKAFOR_NPI = "1990001038";
@@ -329,7 +334,7 @@ function buildInitialDirectory(): DirectoryRecord[] {
       city: "Murfreesboro",
       state: "TN",
       zip: "37129",
-      phone: "6155550104",
+      phone: "8005550104",
       phone_extension: null,
       networks: ["Volunteer Commercial PPO"],
       directory_visible: true,
@@ -609,7 +614,7 @@ function buildInitialCases(): WorkCaseDetail[] {
       field_name: "phone",
       issue: "Location phone differs from submitted clinic reference",
       risk_level: "high",
-      risk_reason: "Patients dialing published number reach legacy routing; NSA 2-day SLA applies",
+      risk_reason: "Patients dialing published number reach legacy routing; confirm commercial line of business before applying NSA 2-business-day update timeline",
       status: "new",
       owner: null,
       follow_up: "2026-11-23",
@@ -671,7 +676,7 @@ function buildInitialCases(): WorkCaseDetail[] {
       risk_level: "high",
       risk_reason: "Patients may be unable to reach Cool Springs Internal Medicine scheduling",
       status: "triaged",
-      owner: "M. Brooks",
+      owner: "K. Patel",
       follow_up: "2026-11-24",
       version: 3,
       proposal: null,
@@ -718,9 +723,9 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 1,
           case_id: "case-cvmg-02",
           action: "assign",
-          actor: "M. Brooks",
+          actor: "K. Patel",
           reason: "Assign Cool Springs clinic outreach",
-          payload: { owner: "M. Brooks", follow_up: "2026-11-24" },
+          payload: { owner: "K. Patel", follow_up: "2026-11-24" },
           from_status: "new",
           to_status: "new",
           occurred_at: "2026-11-17T13:00:00+00:00",
@@ -729,7 +734,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 2,
           case_id: "case-cvmg-02",
           action: "outreach",
-          actor: "M. Brooks",
+          actor: "K. Patel",
           reason: "Called Franklin front desk; line went to voicemail",
           payload: { method: "phone", outcome: "no_answer", contact_target: "Franklin Cool Springs Desk" },
           from_status: "new",
@@ -740,7 +745,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 3,
           case_id: "case-cvmg-02",
           action: "triage",
-          actor: "M. Brooks",
+          actor: "K. Patel",
           reason: "Confirmed mismatch against EHR intake; awaiting callback",
           payload: {},
           from_status: "new",
@@ -761,21 +766,21 @@ function buildInitialCases(): WorkCaseDetail[] {
       field_name: "phone",
       issue: "Location phone differs from submitted clinic reference",
       risk_level: "high",
-      risk_reason: "Submitted to payer under 2-day NSA window; awaiting payer directory confirmation",
+      risk_reason: "Submitted to payer directory team; awaiting payer directory confirmation",
       status: "pending_verification",
-      owner: "M. Brooks",
+      owner: "J. Carter",
       follow_up: "2026-11-24",
       version: 4,
       proposal: "6155550144",
       observed: null,
-      listing_value: "6155550104",
+      listing_value: "8005550104",
       reference_value: "6155550144",
       source: "cumberland-clinic",
       created_at: "2026-11-14T09:00:00+00:00",
       updated_at: "2026-11-19T17:10:00+00:00",
       evidence: {
         designation: "synthetic",
-        listing_value: "6155550104",
+        listing_value: "8005550104",
         reference_value: "6155550144",
         location_id: "cumberland-clinic:MURF-EAST",
         locator: "row:5",
@@ -793,7 +798,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           city: "Murfreesboro",
           state: "TN",
           zip: "37129",
-          phone: "6155550104",
+          phone: "8005550104",
           reference_phone: "6155550144",
         },
         original: {
@@ -801,7 +806,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           npi: "1990001046",
           provider_name: "Dr. Hannah Brooks, MD",
           location_id: "MURF-EAST",
-          phone: "6155550104",
+          phone: "8005550104",
           reference_phone: "6155550144",
         },
       },
@@ -810,9 +815,9 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 1,
           case_id: "case-cvmg-04",
           action: "assign",
-          actor: "M. Brooks",
+          actor: "J. Carter",
           reason: "Assign Murfreesboro pediatrics correction",
-          payload: { owner: "M. Brooks" },
+          payload: { owner: "J. Carter" },
           from_status: "new",
           to_status: "new",
           occurred_at: "2026-11-17T10:00:00+00:00",
@@ -821,7 +826,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 2,
           case_id: "case-cvmg-04",
           action: "triage",
-          actor: "M. Brooks",
+          actor: "J. Carter",
           reason: "Validated direct scheduling number with clinic desk",
           payload: {},
           from_status: "new",
@@ -844,7 +849,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           case_id: "case-cvmg-04",
           action: "submit",
           actor: "Operations Lead",
-          reason: "Submitted under NSA 2-day SLA window",
+          reason: "Submitted update to Volunteer Commercial PPO directory queue",
           payload: { submission_reference: "VOL-2026-1119-MURF" },
           from_status: "approved",
           to_status: "pending_verification",
@@ -866,7 +871,7 @@ function buildInitialCases(): WorkCaseDetail[] {
       risk_level: "medium",
       risk_reason: "Address discrepancy affects patient wayfinding and mail delivery",
       status: "needs_information",
-      owner: "M. Brooks",
+      owner: "Directory Ops",
       follow_up: "2026-11-25",
       version: 1,
       proposal: null,
@@ -911,7 +916,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 1,
           case_id: "case-cvmg-05",
           action: "needs_information",
-          actor: "M. Brooks",
+          actor: "Directory Ops",
           reason: "NPPES shows Suite 155 while clinic EHR lists Suite 150; requested lease confirmation",
           payload: {},
           from_status: "new",
@@ -987,7 +992,7 @@ function buildInitialCases(): WorkCaseDetail[] {
       risk_level: "high",
       risk_reason: "Verified updated cardiology scheduling line in payer directory",
       status: "verified",
-      owner: "M. Brooks",
+      owner: "J. Carter",
       follow_up: null,
       version: 6,
       proposal: "6155550139",
@@ -1035,9 +1040,9 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 1,
           case_id: "case-cvmg-03",
           action: "assign",
-          actor: "M. Brooks",
+          actor: "J. Carter",
           reason: "Assign Brentwood cardiology verification",
-          payload: { owner: "M. Brooks" },
+          payload: { owner: "J. Carter" },
           from_status: "new",
           to_status: "new",
           occurred_at: "2026-11-08T10:00:00+00:00",
@@ -1046,7 +1051,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 2,
           case_id: "case-cvmg-03",
           action: "outreach",
-          actor: "M. Brooks",
+          actor: "J. Carter",
           reason: "Practice manager confirmed updated scheduling line",
           payload: {
             method: "phone",
@@ -1062,7 +1067,7 @@ function buildInitialCases(): WorkCaseDetail[] {
           id: 3,
           case_id: "case-cvmg-03",
           action: "triage",
-          actor: "M. Brooks",
+          actor: "J. Carter",
           reason: "Evidence complete from office manager",
           payload: {},
           from_status: "new",
@@ -1321,7 +1326,7 @@ function buildInitialState(): DemoState {
         scope: "weekly-tn-roster",
         current_version: v1Id,
         config: {
-          owner: "M. Brooks (TN Ops)",
+          owner: "Directory Ops (TN)",
           enabled: true,
           start_date: "2026-11-02",
         },
@@ -1430,6 +1435,7 @@ function buildInitialState(): DemoState {
     intakes: {},
     phoneScopes: buildPhoneScopes(v1Rows),
     phoneRequests: {},
+    publicationAudits: [],
   };
 }
 
@@ -2262,4 +2268,520 @@ export const demoClient = {
       mimeType: "text/csv",
     };
   },
+
+  async publicationAudits(versionId: string): Promise<{ items: PublicationAuditRun[] }> {
+    const runs = state.publicationAudits
+      .filter((r) => r.version_id === versionId)
+      .map((r) => enrichDemoPublicationRun(r, state.cases));
+    return { items: structuredClone(runs) };
+  },
+
+  async runPublicationAudit(
+    versionId: string,
+    payload: RunPublicationAuditInput
+  ): Promise<PublicationAuditRun> {
+    const version = state.versions[versionId];
+    if (!version) throw new Error("Dataset version not found");
+    if (version.state !== "approved") {
+      throw new Error("Only explicitly approved dataset versions can run a publication audit");
+    }
+    const payerId = String(payload.payer_id ?? "").trim();
+    const productId = String(payload.product_id ?? "").trim();
+    const networkId = String(payload.network_id ?? "").trim();
+    if (!payerId || !productId || !networkId) {
+      throw new Error("payer_id, product_id, and network_id are required");
+    }
+    if (!["full", "partial", "unknown"].includes(payload.coverage)) {
+      throw new Error("Coverage must be full, partial, or unknown");
+    }
+    const startMs = canonicalUtcDateMs(payload.effective_date);
+    const pubMs = canonicalUtcDateMs(payload.publication_date);
+
+    let publishedRows: Array<Record<string, unknown>>;
+    let sourceFormat = "json_listing_array";
+    if (payload.fhir_bundle) {
+      publishedRows = extractDemoFhirPublished(payload.fhir_bundle, payerId, productId, networkId);
+      sourceFormat = "fhir_r4_bundle";
+    } else if (Array.isArray(payload.published)) {
+      publishedRows = payload.published;
+    } else {
+      throw new Error("Provide either a published JSON array or a fhir_bundle object");
+    }
+
+    const expectedRows = version.rows
+      .filter((r) => r.problems.length === 0)
+      .map((r) => {
+        const line1 = String(r.normalized.address ?? "");
+        const address: PublicationAuditAddress = {
+          line1,
+          line2: "",
+          suite: "",
+          city: String(r.normalized.city ?? ""),
+          state: String(r.normalized.state ?? ""),
+          zip: String(r.normalized.zip ?? ""),
+        };
+        return {
+          clinician_id: String(r.normalized.npi ?? ""),
+          location_id: String(r.normalized.location_id ?? ""),
+          payer_id: payerId,
+          product_id: productId,
+          network_id: networkId,
+          provider_name: String(r.normalized.provider_name ?? ""),
+          address,
+        };
+      });
+
+    const runId = `pub-${Date.now()}-${state.publicationAudits.length + 1}`;
+    const byKey = new Map<string, Array<Record<string, unknown>>>();
+    for (const row of publishedRows) {
+      const keyParts = [
+        row.clinician_id,
+        row.location_id,
+        row.payer_id,
+        row.product_id,
+        row.network_id,
+      ];
+      if (keyParts.every((p) => typeof p === "string" && p.trim().length > 0)) {
+        const key = keyParts.map((p) => String(p)).join("|");
+        const bucket = byKey.get(key) ?? [];
+        bucket.push(row);
+        byKey.set(key, bucket);
+      }
+    }
+
+    const expectedCounts = new Map<string, number>();
+    for (const row of expectedRows) {
+      const k = `${row.clinician_id}|${row.location_id}|${row.payer_id}|${row.product_id}|${row.network_id}`;
+      expectedCounts.set(k, (expectedCounts.get(k) ?? 0) + 1);
+    }
+
+    const findings: PublicationAuditFinding[] = expectedRows.map((exp, idx) => {
+      const key = `${exp.clinician_id}|${exp.location_id}|${exp.payer_id}|${exp.product_id}|${exp.network_id}`;
+      const candidates = byKey.get(key) ?? [];
+      let reason: string | null = null;
+      if (!exp.clinician_id || !exp.location_id || expectedCounts.get(key) !== 1) {
+        reason = "ambiguous expected identity";
+      } else if (pubMs < startMs) {
+        reason = "publication predates effective date";
+      } else if (candidates.length === 0) {
+        reason =
+          payload.coverage === "full"
+            ? "missing from full snapshot"
+            : "missing from partial or unknown snapshot";
+      } else if (candidates.length !== 1) {
+        reason = "ambiguous published identity";
+      } else {
+        reason = addressCoverageIssue(exp.address) ?? addressCoverageIssue(candidates[0].address);
+      }
+
+      const publishedMatch =
+        candidates.length === 1
+          ? (candidates[0] as PublicationAuditFinding["published"])
+          : null;
+      let status: PublicationAuditFinding["status"];
+      if (reason) {
+        status = "inconclusive";
+      } else if (
+        normalizeAuditAddress(exp.address) ===
+        normalizeAuditAddress((publishedMatch?.address ?? null) as Record<string, unknown> | null)
+      ) {
+        status = "agrees";
+      } else {
+        status = "differs";
+      }
+
+      const publishedAddr =
+        publishedMatch && typeof publishedMatch.address === "object"
+          ? publishedMatch.address
+          : null;
+
+      return {
+        id: `${runId}-f-${idx + 1}`,
+        run_id: runId,
+        clinician_id: exp.clinician_id,
+        location_id: exp.location_id,
+        payer_id: exp.payer_id,
+        product_id: exp.product_id,
+        network_id: exp.network_id,
+        status,
+        reason,
+        provider_name: exp.provider_name || `NPI ${exp.clinician_id}`,
+        expected: {
+          clinician_id: exp.clinician_id,
+          location_id: exp.location_id,
+          payer_id: exp.payer_id,
+          product_id: exp.product_id,
+          network_id: exp.network_id,
+          address: exp.address,
+        },
+        published: publishedMatch,
+        expected_address_display: formatAuditAddress(exp.address),
+        published_address_display: formatAuditAddress(publishedAddr),
+        linked_case_id: null,
+        linked_case_status: null,
+        can_open_case: status === "differs" || reason === "missing from full snapshot",
+        can_verify_case: false,
+      };
+    });
+
+    const run: PublicationAuditRun = {
+      id: runId,
+      version_id: versionId,
+      feed_id: version.feed_id,
+      payer_id: payerId,
+      product_id: productId,
+      network_id: networkId,
+      effective_date: payload.effective_date,
+      publication_date: payload.publication_date,
+      coverage: payload.coverage,
+      source_format: sourceFormat,
+      artifact_sha: `sha256:demo-${runId}`,
+      actor: String(payload.actor || "Directory Ops"),
+      reason: String(payload.reason || "Compare approved roster against payer publication"),
+      created_at: new Date().toISOString(),
+      counts: {
+        total: findings.length,
+        agrees: findings.filter((f) => f.status === "agrees").length,
+        differs: findings.filter((f) => f.status === "differs").length,
+        inconclusive: findings.filter((f) => f.status === "inconclusive").length,
+      },
+      findings,
+    };
+    state.publicationAudits = [run, ...state.publicationAudits];
+    return structuredClone(enrichDemoPublicationRun(run, state.cases));
+  },
+
+  async openPublicationAuditCase(
+    runId: string,
+    findingId: string,
+    payload: { actor: string; reason: string }
+  ): Promise<{ run_id: string; finding_id: string; case: WorkCaseDetail }> {
+    const run = state.publicationAudits.find((r) => r.id === runId);
+    if (!run) throw new Error("Publication audit run not found");
+    const finding = run.findings.find((f) => f.id === findingId);
+    if (!finding) throw new Error("Publication audit finding not found");
+    if (finding.status !== "differs" && finding.reason !== "missing from full snapshot") {
+      throw new Error(
+        "Only differs or missing-from-full-snapshot findings can open a Work Queue case"
+      );
+    }
+    const identityKey = publicationIdentityKey(finding);
+    let workCase = state.cases.find(
+      (c) => c.kind === "publication_drift" && c.evidence?.publication_identity_key === identityKey
+    );
+    const nowIso = new Date().toISOString();
+    if (!workCase) {
+      const clinicName =
+        state.directory.find((d) => d.location_code === finding.location_id)?.location_name ??
+        finding.location_id;
+      const newId = `case-pub-${state.cases.length + 1}`;
+      const issue =
+        finding.reason === "missing from full snapshot"
+          ? "Listing omitted from full payer directory snapshot"
+          : "Published payer directory address differs from approved roster";
+      const created: WorkCaseDetail = {
+        id: newId,
+        kind: "publication_drift",
+        provider_name: finding.provider_name ?? `NPI ${finding.clinician_id}`,
+        npi: finding.clinician_id,
+        location_id: `${run.feed_id}:${finding.location_id}`,
+        location_code: finding.location_id,
+        location_label: clinicName,
+        clinic_name: clinicName,
+        field_name: "address",
+        issue,
+        risk_level: finding.reason === "missing from full snapshot" ? "high" : "medium",
+        risk_reason: `Payer ${finding.payer_id} (${finding.network_id}) snapshot dated ${run.publication_date} diverges from approved version ${run.version_id}.`,
+        status: "new",
+        owner: payload.actor || "Directory Ops",
+        follow_up: run.publication_date,
+        version: 1,
+        proposal: finding.expected_address_display,
+        observed: finding.published_address_display,
+        listing_value: finding.published_address_display,
+        reference_value: finding.expected_address_display,
+        source: finding.payer_id,
+        created_at: nowIso,
+        updated_at: nowIso,
+        evidence: {
+          designation: "synthetic",
+          publication_identity_key: identityKey,
+          listing_value: finding.published_address_display,
+          reference_value: finding.expected_address_display,
+          location_id: `${run.feed_id}:${finding.location_id}`,
+          locator: "publication-audit",
+          source: finding.payer_id,
+          provider_id: `NPI:${finding.clinician_id}`,
+          receipt_id: run.id,
+          observation_id: finding.id,
+          run_id: run.id,
+          finding_id: finding.id,
+          normalized: {
+            npi: finding.clinician_id,
+            provider_name: finding.provider_name ?? `NPI ${finding.clinician_id}`,
+            location_id: finding.location_id,
+            network_label: finding.network_id,
+            address: finding.expected.address?.line1 ?? "",
+            city: finding.expected.address?.city ?? "",
+            state: finding.expected.address?.state ?? "",
+            zip: finding.expected.address?.zip ?? "",
+          },
+          original: (finding.published ?? {}) as Record<string, unknown>,
+        },
+        history: [
+          {
+            id: 1,
+            case_id: newId,
+            action: "open",
+            actor: payload.actor || "Directory Ops",
+            reason: payload.reason || "Opened from publication audit",
+            payload: { run_id: run.id, finding_id: finding.id },
+            from_status: "new",
+            to_status: "new",
+            occurred_at: nowIso,
+          },
+        ],
+      };
+      workCase = enrichWorkCase(created, state.directory);
+      state.cases = [...state.cases, workCase];
+    }
+    return {
+      run_id: run.id,
+      finding_id: finding.id,
+      case: structuredClone(workCase),
+    };
+  },
+
+  async verifyPublicationAuditCase(
+    runId: string,
+    findingId: string,
+    payload: { actor: string; reason: string }
+  ): Promise<{ run_id: string; finding_id: string; case: WorkCaseDetail }> {
+    const run = state.publicationAudits.find((r) => r.id === runId);
+    if (!run) throw new Error("Publication audit run not found");
+    const finding = run.findings.find((f) => f.id === findingId);
+    if (!finding) throw new Error("Publication audit finding not found");
+    if (finding.status !== "agrees") {
+      throw new Error("Only an agreeing publication finding can verify an open drift case");
+    }
+    const identityKey = publicationIdentityKey(finding);
+    const idx = state.cases.findIndex(
+      (c) => c.kind === "publication_drift" && c.evidence?.publication_identity_key === identityKey
+    );
+    if (idx === -1) {
+      throw new Error("No open publication drift case found for this listing");
+    }
+    const existing = state.cases[idx];
+    const nowIso = new Date().toISOString();
+    const updated: WorkCaseDetail = enrichWorkCase(
+      {
+        ...existing,
+        status: "verified",
+        observed: finding.published_address_display,
+        version: existing.version + 1,
+        updated_at: nowIso,
+        history: [
+          ...existing.history,
+          {
+            id: existing.history.length + 1,
+            case_id: existing.id,
+            action: "publication_verified",
+            actor: payload.actor || "Directory Ops",
+            reason: payload.reason || `Verified against agreeing snapshot ${run.publication_date}`,
+            payload: { run_id: run.id, finding_id: finding.id },
+            from_status: existing.status,
+            to_status: "verified",
+            occurred_at: nowIso,
+          },
+        ],
+      },
+      state.directory
+    );
+    state.cases[idx] = updated;
+    return {
+      run_id: run.id,
+      finding_id: finding.id,
+      case: structuredClone(updated),
+    };
+  },
 };
+
+function publicationIdentityKey(finding: {
+  clinician_id: string;
+  location_id: string;
+  payer_id: string;
+  product_id: string;
+  network_id: string;
+}): string {
+  return `pub-audit:${finding.clinician_id}:${finding.location_id}:${finding.payer_id}:${finding.product_id}:${finding.network_id}`;
+}
+
+function enrichDemoPublicationRun(
+  run: PublicationAuditRun,
+  cases: WorkCaseDetail[]
+): PublicationAuditRun {
+  const caseByKey = new Map<string, WorkCaseDetail>();
+  for (const c of cases) {
+    if (c.kind === "publication_drift" && typeof c.evidence?.publication_identity_key === "string") {
+      caseByKey.set(c.evidence.publication_identity_key, c);
+    }
+  }
+  return {
+    ...run,
+    findings: run.findings.map((f) => {
+      const existing = caseByKey.get(publicationIdentityKey(f));
+      return {
+        ...f,
+        linked_case_id: existing ? existing.id : null,
+        linked_case_status: existing ? existing.status : null,
+        can_open_case: f.status === "differs" || f.reason === "missing from full snapshot",
+        can_verify_case:
+          f.status === "agrees" &&
+          existing !== undefined &&
+          existing.status !== "verified" &&
+          existing.status !== "resolved",
+      };
+    }),
+  };
+}
+
+function canonicalUtcDateMs(value: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error("Dates must use YYYY-MM-DD");
+  }
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new Error("Dates must use YYYY-MM-DD");
+  }
+  return dt.getTime();
+}
+
+function addressCoverageIssue(addr: unknown): string | null {
+  if (!addr || typeof addr !== "object") return "address unavailable";
+  const rec = addr as Record<string, unknown>;
+  const fields = ["line1", "line2", "suite", "city", "state", "zip"];
+  for (const f of fields) {
+    if (!(f in rec) || typeof rec[f] !== "string") {
+      return "address component coverage unknown";
+    }
+  }
+  for (const req of ["line1", "city", "state", "zip"]) {
+    if (!String(rec[req]).trim()) return "incomplete address";
+  }
+  return null;
+}
+
+function normalizeAuditAddress(
+  addr: PublicationAuditAddress | Record<string, unknown> | null | undefined
+): string {
+  if (!addr) return "";
+  const rec = addr as Record<string, unknown>;
+  return ["line1", "line2", "suite", "city", "state", "zip"]
+    .map((f) =>
+      String(rec[f] ?? "")
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, " ")
+    )
+    .join("|");
+}
+
+function formatAuditAddress(
+  addr: PublicationAuditAddress | Record<string, unknown> | null | undefined
+): string {
+  if (!addr || typeof addr !== "object") return "(not published)";
+  const rec = addr as Record<string, unknown>;
+  const street = ["line1", "line2", "suite"]
+    .map((k) => String(rec[k] ?? "").trim())
+    .filter(Boolean)
+    .join(", ");
+  const city = String(rec.city ?? "").trim();
+  const state = String(rec.state ?? "").trim();
+  const zip = String(rec.zip ?? "").trim();
+  const stateZip = [state, zip].filter(Boolean).join(" ");
+  const tail = [city, stateZip].filter(Boolean).join(", ");
+  return [street, tail].filter(Boolean).join(", ") || "(incomplete address)";
+}
+
+function extractDemoFhirPublished(
+  bundle: Record<string, unknown>,
+  payerId: string,
+  productId: string,
+  networkId: string
+): Array<Record<string, unknown>> {
+  if (bundle.resourceType !== "Bundle" || !Array.isArray(bundle.entry)) {
+    throw new Error("FHIR payload must be a Bundle resource with an entry array");
+  }
+  const practitioners = new Map<string, Record<string, unknown>>();
+  const locations = new Map<string, Record<string, unknown>>();
+  const roles: Array<Record<string, unknown>> = [];
+  for (const entry of bundle.entry) {
+    if (!entry || typeof entry !== "object") continue;
+    const res = (entry as Record<string, unknown>).resource as Record<string, unknown> | undefined;
+    if (!res || typeof res !== "object") continue;
+    const rtype = String(res.resourceType ?? "");
+    const fullUrl = String((entry as Record<string, unknown>).fullUrl ?? "").trim();
+    const id = String(res.id ?? "").trim();
+    const keys = [fullUrl, id ? `${rtype}/${id}` : ""].filter(Boolean);
+    if (rtype === "Practitioner") {
+      keys.forEach((k) => practitioners.set(k, res));
+    } else if (rtype === "Location") {
+      keys.forEach((k) => locations.set(k, res));
+    } else if (rtype === "PractitionerRole") {
+      roles.push(res);
+    }
+  }
+  const out: Array<Record<string, unknown>> = [];
+  for (const role of roles) {
+    const pracRef = String(
+      ((role.practitioner as Record<string, unknown> | undefined)?.reference as string | undefined) ?? ""
+    ).trim();
+    const prac = practitioners.get(pracRef);
+    const idents = (prac?.identifier as Array<Record<string, unknown>> | undefined) ?? [];
+    const npiObj =
+      idents.find((i) => String(i.system ?? "").toLowerCase().includes("us-npi") && /^\d{10}$/.test(String(i.value ?? "").trim())) ??
+      idents.find((i) => /^\d{10}$/.test(String(i.value ?? "").trim()));
+    const npi = npiObj ? String(npiObj.value).trim() : null;
+    if (!npi) continue;
+    const locRefs = ((role.location as Array<Record<string, unknown>> | undefined) ?? [])
+      .map((l) => String(l.reference ?? "").trim())
+      .filter(Boolean);
+    for (const lref of locRefs) {
+      const loc = locations.get(lref);
+      if (!loc) continue;
+      const locIdent = ((loc.identifier as Array<Record<string, unknown>> | undefined) ?? []).find((i) =>
+        String(i.value ?? "").trim()
+      );
+      const locId = locIdent ? String(locIdent.value).trim() : String(loc.id ?? "").trim();
+      if (!locId) continue;
+      const rawAddr = loc.address as Record<string, unknown> | undefined;
+      let address: Record<string, unknown> | null = null;
+      if (rawAddr && Array.isArray(rawAddr.line) && rawAddr.line.length > 0) {
+        address = {
+          line1: String(rawAddr.line[0] ?? ""),
+          line2: String(rawAddr.line2 ?? ""),
+        };
+        if (rawAddr.line.length > 1) {
+          address.suite = String(rawAddr.line[1] ?? "");
+        } else if (rawAddr.suite_unknown !== true) {
+          address.suite = "";
+        }
+        if (rawAddr.city !== undefined && rawAddr.city !== null) address.city = String(rawAddr.city);
+        if (rawAddr.state !== undefined && rawAddr.state !== null) address.state = String(rawAddr.state);
+        if (rawAddr.postalCode !== undefined && rawAddr.postalCode !== null) {
+          address.zip = String(rawAddr.postalCode);
+        }
+      }
+      out.push({
+        clinician_id: npi,
+        location_id: locId,
+        payer_id: payerId,
+        product_id: productId,
+        network_id: networkId,
+        address,
+      });
+    }
+  }
+  return out;
+}

@@ -8,6 +8,8 @@ import type {
   IntakeSession,
   ManagedFeedSummary,
   PhoneReviewScope,
+  PublicationAuditRun,
+  RunPublicationAuditInput,
   SchemaCatalogStatus,
   SchemaVariantSummary,
   SourceSchemaInspection,
@@ -586,5 +588,59 @@ export const dataClient = {
       ),
     ];
     triggerDownload("provider-work-queue.csv", lines.join("\n"), "text/csv");
+  },
+
+  async publicationAudits(versionId: string): Promise<{ items: PublicationAuditRun[] }> {
+    if (isDemoMode()) return demoClient.publicationAudits(versionId);
+    return httpJson<{ items: PublicationAuditRun[] }>(
+      `/api/feed-versions/${encodeURIComponent(versionId)}/publication-audits`
+    );
+  },
+
+  async runPublicationAudit(
+    versionId: string,
+    payload: RunPublicationAuditInput
+  ): Promise<PublicationAuditRun> {
+    if (isDemoMode()) return demoClient.runPublicationAudit(versionId, payload);
+    return httpJson<PublicationAuditRun>(
+      `/api/feed-versions/${encodeURIComponent(versionId)}/publication-audits`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async openPublicationAuditCase(
+    runId: string,
+    findingId: string,
+    payload: { actor: string; reason: string }
+  ): Promise<{ run_id: string; finding_id: string; case: WorkCaseDetail }> {
+    if (isDemoMode()) return demoClient.openPublicationAuditCase(runId, findingId, payload);
+    return httpJson<{ run_id: string; finding_id: string; case: WorkCaseDetail }>(
+      `/api/publication-audits/${encodeURIComponent(runId)}/findings/${encodeURIComponent(findingId)}/open-case`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async verifyPublicationAuditCase(
+    runId: string,
+    findingId: string,
+    payload: { actor: string; reason: string }
+  ): Promise<{ run_id: string; finding_id: string; case: WorkCaseDetail }> {
+    if (isDemoMode()) return demoClient.verifyPublicationAuditCase(runId, findingId, payload);
+    return httpJson<{ run_id: string; finding_id: string; case: WorkCaseDetail }>(
+      `/api/publication-audits/${encodeURIComponent(runId)}/findings/${encodeURIComponent(findingId)}/verify-case`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
   },
 };

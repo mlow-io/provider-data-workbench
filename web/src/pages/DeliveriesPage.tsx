@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowRight, CheckCircle2, Download, PhoneCall, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { ExportDialog } from "@/components/deliveries/ExportDialog";
+import { PublicationAuditPanel } from "@/components/deliveries/PublicationAuditPanel";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -122,7 +123,7 @@ export function DeliveriesPage() {
         versionId: version.id,
         code,
         expectedReport: version.report_hash,
-        actor: "M. Brooks",
+        actor: "K. Patel",
         reason: `Reviewed ${code} quality impact before release decision`,
       });
       await queryClient.invalidateQueries({ queryKey: ["feed-version", version.id] });
@@ -431,6 +432,9 @@ export function DeliveriesPage() {
                       <TabsTrigger value="findings">
                         Quality Findings ({version.report.findings.length})
                       </TabsTrigger>
+                      <TabsTrigger value="publication-audit">
+                        Payer Publication Audit
+                      </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="rows" className="flex flex-col gap-3 pt-4">
@@ -527,6 +531,10 @@ export function DeliveriesPage() {
                           <span className="text-muted-foreground">{finding.message}</span>
                         </div>
                       ))}
+                    </TabsContent>
+
+                    <TabsContent value="publication-audit">
+                      <PublicationAuditPanel version={version} />
                     </TabsContent>
                   </Tabs>
                 </CardContent>

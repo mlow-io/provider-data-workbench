@@ -27,7 +27,7 @@ MAX_BYTES = 10 * 1024 * 1024
 MAX_ROWS = 20_000
 FIELDS = ['record_id', 'npi', 'provider_name', 'address', 'address_line2', 'suite', 'city', 'state', 'zip', 'phone', 'location_id', 'listing_id', 'reference_phone', 'specialty', 'status', 'source_updated_at']
 REQUIRED = ['npi', 'provider_name', 'address', 'city', 'state', 'zip', 'phone']
-VERSION = 13
+VERSION = 14
 
 
 def now() -> str:
@@ -231,6 +231,14 @@ class IntakeStore:
                         with closing(sqlite3.connect(backup)) as target:
                             conn.backup(target)
                 conn.executescript("BEGIN IMMEDIATE;\n" + MIGRATION_13 + "\nINSERT INTO schema_migration VALUES (13, datetime('now')); PRAGMA user_version=13; COMMIT;")
+            if version < 14:
+                from .publication_audit import MIGRATION_14
+                if version >= 1:
+                    backup = self.path.with_name(self.path.name + '.pre-intake-v14.bak')
+                    if not backup.exists():
+                        with closing(sqlite3.connect(backup)) as target:
+                            conn.backup(target)
+                conn.executescript("BEGIN IMMEDIATE;\n" + MIGRATION_14 + "\nINSERT INTO schema_migration VALUES (14, datetime('now')); PRAGMA user_version=14; COMMIT;")
             # Managed attempts belong to persisted claims, not HTTP startup recovery.
             conn.execute("update attempt set state='interrupted' where state='processing' AND id NOT IN (SELECT attempt_id FROM feed_job WHERE attempt_id IS NOT NULL)")
 

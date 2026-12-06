@@ -92,7 +92,7 @@ def test_tennessee_phone_review_flow_creates_separately_approved_correction(tmp_
     decision = client.post("/api/reconciliation/field-decisions", json={
         "clinician_id": brentwood["clinician_id"], "location_id": brentwood["location_id"], "field": "phone",
         "decision": "select", "selected_ref": payer["ref"], "expected_snapshot": brentwood["snapshot"],
-        "expected_decision": None, "request_id": uuid.uuid4().hex, "actor": "M. Brooks", "reason": "Payer directory matches office",
+        "expected_decision": None, "request_id": uuid.uuid4().hex, "actor": "K. Patel", "reason": "Payer directory matches office",
     })
     assert decision.status_code == 200
     brentwood = scopes()["Brentwood Maryland Farms"]
@@ -102,7 +102,7 @@ def test_tennessee_phone_review_flow_creates_separately_approved_correction(tmp_
 
     created = client.post(f"/api/feed-versions/{seeded['approved_version']}/field-materialization", json={
         "clinician_id": brentwood["clinician_id"], "location_id": brentwood["location_id"], "snapshot": brentwood["snapshot"],
-        "decision_id": brentwood["decision"]["id"], "actor": "M. Brooks", "reason": "Correct Brentwood phone", "idempotency_key": "tn-1",
+        "decision_id": brentwood["decision"]["id"], "actor": "K. Patel", "reason": "Correct Brentwood phone", "idempotency_key": "tn-1",
     })
     assert created.status_code == 200
     candidate = created.json()

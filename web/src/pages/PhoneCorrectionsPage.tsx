@@ -16,7 +16,7 @@ import type { PhoneReviewScope, PhoneValue } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { navigateWorkspace } from "@/workspaceNavigation";
 
-const REVIEWER = "M. Brooks";
+const REVIEWER = "K. Patel";
 
 const SOURCE_LABELS: Record<string, string> = {
   "cumberland-clinic": "Cumberland clinic roster",

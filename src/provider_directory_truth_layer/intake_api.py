@@ -57,6 +57,38 @@ def create_workbench(path: Path | None = None, root: Path | None = None, *, demo
     from .follow_up import FollowUp
     from .follow_up_export import workbook as follow_up_workbook
     follow_up = FollowUp(store)
+    from .publication_audit import PublicationAuditService
+    publication_audits = PublicationAuditService(store)
+
+    @app.get('/api/feed-versions/{version_id}/publication-audits')
+    def list_publication_audits(version_id: str):
+        return {'items': publication_audits.list_runs(version_id)}
+
+    @app.post('/api/feed-versions/{version_id}/publication-audits')
+    def run_publication_audit(version_id: str, payload: dict):
+        return publication_audits.run_audit(version_id, payload)
+
+    @app.get('/api/publication-audits/{run_id}')
+    def get_publication_audit(run_id: str):
+        return publication_audits.get_run(run_id)
+
+    @app.post('/api/publication-audits/{run_id}/findings/{finding_id}/open-case')
+    def open_publication_audit_case(run_id: str, finding_id: str, payload: dict):
+        return publication_audits.open_work_case(
+            run_id,
+            finding_id,
+            actor=str(payload.get('actor') or ''),
+            reason=str(payload.get('reason') or ''),
+        )
+
+    @app.post('/api/publication-audits/{run_id}/findings/{finding_id}/verify-case')
+    def verify_publication_audit_case(run_id: str, finding_id: str, payload: dict):
+        return publication_audits.verify_from_audit(
+            run_id,
+            finding_id,
+            actor=str(payload.get('actor') or ''),
+            reason=str(payload.get('reason') or ''),
+        )
 
     @app.post('/api/reconciliation/follow-up-preview')
     def follow_up_preview(payload: dict):

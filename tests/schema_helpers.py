@@ -11,6 +11,13 @@ def remove_managed_schema(conn):
 
 
 def remove_assistant_schema(conn):
+    remove_publication_audit_schema(conn)
     for table in ['assistant_run_event', 'assistant_run']:
         conn.execute('DROP TABLE IF EXISTS ' + table)
     conn.execute('DELETE FROM schema_migration WHERE version=13')
+
+
+def remove_publication_audit_schema(conn):
+    for table in ['publication_audit_case_link', 'publication_audit_finding', 'publication_audit_run']:
+        conn.execute('DROP TABLE IF EXISTS ' + table)
+    conn.execute('DELETE FROM schema_migration WHERE version=14')

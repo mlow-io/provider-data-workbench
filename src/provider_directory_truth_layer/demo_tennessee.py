@@ -101,7 +101,7 @@ TN_LISTINGS: list[dict[str, str]] = [
         "provider_name": "Dr. Hannah Brooks, MD",
         "specialty": "208000000X · Pediatrics",
         "location_id": "MURF-EAST",
-        "phone": "6155550104",
+        "phone": "8005550104",
         "reference_phone": "6155550144",
         "network_label": "Volunteer Commercial PPO",
         "Dir_Exclude_Flag": "N",
@@ -418,7 +418,7 @@ def seed_tennessee_demo(store: IntakeStore, schema_catalog: Any = None) -> dict[
             "name": "Cumberland Valley Monthly Roster",
             "source": SOURCE,
             "scope": FEED_SCOPE,
-            "owner": "M. Brooks (TN Ops)",
+            "owner": "Directory Ops (TN)",
             "inbox": str(inbox),
             "start_date": "2026-11-02",
             "actor": "Operations Lead",
@@ -502,23 +502,23 @@ def seed_tennessee_demo(store: IntakeStore, schema_catalog: Any = None) -> dict[
             # Keep urgent high-risk phone discrepancy in `new` for immediate operator triage
             continue
         if record_id == "CVMG-02":
-            c = store.event(cid, {"action": "assign", "actor": "M. Brooks", "reason": "Assign Cool Springs clinic outreach", "owner": "M. Brooks", "follow_up": "2026-11-24", "expected_version": ver})
-            c = store.event(cid, {"action": "outreach", "actor": "M. Brooks", "reason": "Called Franklin front desk; line went to voicemail", "contact_at": "2026-11-18T15:30:00+00:00", "method": "phone", "outcome": "no_answer", "contact_target": "Franklin Cool Springs Desk", "expected_version": c["version"]})
-            store.event(cid, {"action": "triage", "actor": "M. Brooks", "reason": "Confirmed phone mismatch against EHR listing; awaiting callback", "expected_version": c["version"]})
+            c = store.event(cid, {"action": "assign", "actor": "K. Patel", "reason": "Assign Cool Springs clinic outreach", "owner": "K. Patel", "follow_up": "2026-11-24", "expected_version": ver})
+            c = store.event(cid, {"action": "outreach", "actor": "K. Patel", "reason": "Called Franklin front desk; line went to voicemail", "contact_at": "2026-11-18T15:30:00+00:00", "method": "phone", "outcome": "no_answer", "contact_target": "Franklin Cool Springs Desk", "expected_version": c["version"]})
+            store.event(cid, {"action": "triage", "actor": "K. Patel", "reason": "Confirmed phone mismatch against EHR listing; awaiting callback", "expected_version": c["version"]})
         elif record_id == "CVMG-03":
-            c = store.event(cid, {"action": "assign", "actor": "M. Brooks", "reason": "Assign Brentwood cardiology verification", "owner": "M. Brooks", "expected_version": ver})
-            c = store.event(cid, {"action": "outreach", "actor": "M. Brooks", "reason": "Practice manager confirmed updated scheduling line", "contact_at": "2026-11-10T16:15:00+00:00", "method": "phone", "outcome": "response_received", "contact_target": "Brentwood Practice Manager", "respondent_role": "Office Manager", "response_summary": "Confirmed (615) 555-0139 is the live cardiology scheduling line", "reported_phone": "6155550139", "expected_version": c["version"]})
-            c = store.event(cid, {"action": "triage", "actor": "M. Brooks", "reason": "Evidence complete from office manager", "expected_version": c["version"]})
+            c = store.event(cid, {"action": "assign", "actor": "J. Carter", "reason": "Assign Brentwood cardiology verification", "owner": "J. Carter", "expected_version": ver})
+            c = store.event(cid, {"action": "outreach", "actor": "J. Carter", "reason": "Practice manager confirmed updated scheduling line", "contact_at": "2026-11-10T16:15:00+00:00", "method": "phone", "outcome": "response_received", "contact_target": "Brentwood Practice Manager", "respondent_role": "Office Manager", "response_summary": "Confirmed (615) 555-0139 is the live cardiology scheduling line", "reported_phone": "6155550139", "expected_version": c["version"]})
+            c = store.event(cid, {"action": "triage", "actor": "J. Carter", "reason": "Evidence complete from office manager", "expected_version": c["version"]})
             c = store.event(cid, {"action": "approve", "actor": "Operations Lead", "reason": "Approve verified Brentwood phone correction", "proposal": "6155550139", "expected_version": c["version"]})
             c = store.event(cid, {"action": "submit", "actor": "Operations Lead", "reason": "Submitted to Volunteer PPO roster portal", "submission_reference": "VOL-2026-1111-BRNT", "expected_version": c["version"]})
             store.event(cid, {"action": "verify", "actor": "Operations Lead", "reason": "Observed updated phone in payer directory extract", "observed": "6155550139", "verification_note": "Verified on 2026-11-14 payer directory pull", "expected_version": c["version"]})
         elif record_id == "CVMG-04":
-            c = store.event(cid, {"action": "assign", "actor": "M. Brooks", "reason": "Assign Murfreesboro pediatrics correction", "owner": "M. Brooks", "expected_version": ver})
-            c = store.event(cid, {"action": "triage", "actor": "M. Brooks", "reason": "Validated direct line against clinic voicemail", "expected_version": c["version"]})
+            c = store.event(cid, {"action": "assign", "actor": "J. Carter", "reason": "Assign Murfreesboro pediatrics correction", "owner": "J. Carter", "expected_version": ver})
+            c = store.event(cid, {"action": "triage", "actor": "J. Carter", "reason": "Validated direct line against clinic voicemail", "expected_version": c["version"]})
             c = store.event(cid, {"action": "approve", "actor": "Operations Lead", "reason": "Approve Murfreesboro phone update", "proposal": "6155550144", "expected_version": c["version"]})
-            store.event(cid, {"action": "submit", "actor": "Operations Lead", "reason": "Submitted under NSA 2-day SLA window", "submission_reference": "VOL-2026-1119-MURF", "expected_version": c["version"]})
+            store.event(cid, {"action": "submit", "actor": "Operations Lead", "reason": "Submitted update to Volunteer Commercial PPO directory queue", "submission_reference": "VOL-2026-1119-MURF", "expected_version": c["version"]})
         elif record_id == "CVMG-05":
-            store.event(cid, {"action": "needs_information", "actor": "M. Brooks", "reason": "NPPES shows Suite 155 while clinic EHR lists Suite 150; requested lease confirmation", "expected_version": ver})
+            store.event(cid, {"action": "needs_information", "actor": "Directory Ops", "reason": "NPPES shows Suite 155 while clinic EHR lists Suite 150; requested lease confirmation", "expected_version": ver})
         elif record_id == "CVMG-06":
             # Keep open in `new` so Dir_Exclude_Flag suppression review is visible
             continue

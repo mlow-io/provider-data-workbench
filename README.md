@@ -35,10 +35,11 @@ For a local synthetic preview, run `npm run dev --prefix web -- --host 127.0.0.1
 - **NPI validation & bounded FHIR/NPPES support:** `provider-network-intake` and the directory read model validate 10-digit NPIs with the CMS ISO 7812 Luhn algorithm (`80840` prefix), while native workbench row interpretation (`interpretation.py`) enforces 10-digit numeric format; both paths conservatively interpret saved NPPES API 2.1 and FHIR R4 / Plan-Net 1.2.0 Bundles.
 - **Provider evidence and review signals:** Displays checksum, licensure, enrollment, and directory evidence independently. An absent exclusion screen or address check stays unchecked. Suggests Commercial No Surprises Act, CMS Medicare Advantage, and Medicaid / TennCare MCO regimes heuristically from source/payer labels (confirm line of business); flags hospital-based taxonomies (`207P`, `2085R`, etc.) marked accepting new patients; classifies phone conflicts (`Toll-Free Number Present` vs. `Shared Number Prefix (NPA-NXX)` — relationship unverified); and isolates self-reported licensure from primary-source board verification (`PSV Required`).
 - **Operations agent evaluation harness (synthetic):** Includes a read/propose-only investigation toolbox (`agent_ops_tools.py`) and 7-case evaluation runner (`provider-truth-layer evaluate-ops-agent --root .runtime/ops-eval-1`) testing office-scope isolation, prompt-injection resistance, held partial feeds, stale-snapshot conflicts, and idempotent timeout recovery. See [Operations Agent Evaluation](docs/OPS_AGENT_EVAL.md).
+- **Payer publication audit (closed-loop drift tracking):** Compares dated external payer directory extracts or saved FHIR Plan-Net Bundles against explicitly approved roster baselines (`publication_audit.py`). Address mismatches or omissions on `full` snapshots can open `publication_drift` cases in the Work Queue, while `partial` or `unknown` snapshots remain `inconclusive` so missing rows are never falsely flagged as defects; subsequent agreeing snapshots verify and close the open drift case.
 
-| Discrepancy Diff Inspector | Import & Schema Adaptation |
-|---|---|
-| ![Slide-over discrepancy inspector](docs/images/discrepancy-inspector.png) | ![Import and schema adaptation flow](docs/images/import-adapt.png) |
+| Discrepancy Diff Inspector | Import & Schema Adaptation | Payer Publication Audit |
+|---|---|---|
+| ![Slide-over discrepancy inspector](docs/images/discrepancy-inspector.png) | ![Import and schema adaptation flow](docs/images/import-adapt.png) | ![Payer publication audit comparing approved rows to a stale snapshot](docs/images/publication-audit.png) |
 
 ## Architecture
 
@@ -65,6 +66,8 @@ npm ci --prefix web
 make workbench
 ```
 
+*(Note: `[intake]` installs [`provider-network-intake`](https://github.com/mlow-io/provider-network-intake) directly from GitHub `main`—no separate local clone path required.)*
+
 Open the printed local URL (`http://127.0.0.1:5173/`). Fresh demo workspaces launch pre-loaded with the synthetic **Cumberland Valley Medical Group** Middle Tennessee dataset (12 clinicians, 5 clinics, 5 active discrepancies, 1 verified correction, and 1 held partial feed).
 
 ### 2. Run the standalone interactive browser demo (no Python backend)
@@ -87,6 +90,7 @@ provider-truth-layer rehearse-operations --root .runtime/rehearsal-1
 
 ## Documentation
 
+- [Architecture Map](docs/ARCHITECTURE_MAP.md) — 1-page flow diagram, five logical contexts, and SQLite v14 table map
 - [Architecture](docs/ARCHITECTURE.md) — System boundaries and `provider-network-intake` integration
 - [Data Model](docs/DATA_MODEL.md) — Clinician/office/network separation, SQLite triggers, and quarantine rules
 - [Healthcare Standards](docs/FHIR_AND_STANDARDS.md) — No Surprises Act SLAs, FHIR R4 / Plan-Net 1.2 subset, CMS NPI Luhn checks, and AI boundaries

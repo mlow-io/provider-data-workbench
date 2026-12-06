@@ -69,7 +69,7 @@ export interface SchemaCatalogStatus {
 
 export interface WorkCaseSummary {
   id: string;
-  kind: "correction" | "qa";
+  kind: "correction" | "qa" | "publication_drift";
   provider_name: string;
   location_id: string | null;
   location_label: string | null;
@@ -121,6 +121,9 @@ export interface WorkCaseDetail extends WorkCaseSummary {
     provider_id: string | null;
     receipt_id: string;
     observation_id: string;
+    publication_identity_key?: string;
+    run_id?: string;
+    finding_id?: string;
     normalized: Record<string, unknown>;
     original: Record<string, unknown>;
   };
@@ -416,3 +419,83 @@ export interface ExportPreviewResult {
   reviewed_corrections_count: number;
   directory_sample: Array<Record<string, unknown>>;
 }
+
+export interface PublicationAuditAddress {
+  line1: string;
+  line2: string;
+  suite: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+export interface PublicationAuditFinding {
+  id: string;
+  run_id: string;
+  clinician_id: string;
+  location_id: string;
+  payer_id: string;
+  product_id: string;
+  network_id: string;
+  status: "agrees" | "differs" | "inconclusive";
+  reason: string | null;
+  provider_name: string | null;
+  expected: {
+    clinician_id: string;
+    location_id: string;
+    payer_id?: string;
+    product_id?: string;
+    network_id?: string;
+    address: PublicationAuditAddress | null;
+  };
+  published: {
+    clinician_id?: string;
+    location_id?: string;
+    address?: PublicationAuditAddress | null;
+  } | null;
+  expected_address_display: string;
+  published_address_display: string;
+  linked_case_id: string | null;
+  linked_case_status: string | null;
+  can_open_case: boolean;
+  can_verify_case: boolean;
+}
+
+export interface PublicationAuditRun {
+  id: string;
+  version_id: string;
+  feed_id: string;
+  payer_id: string;
+  product_id: string;
+  network_id: string;
+  effective_date: string;
+  publication_date: string;
+  coverage: "full" | "partial" | "unknown";
+  source_format: string;
+  artifact_sha: string;
+  actor: string;
+  reason: string;
+  created_at: string;
+  counts: {
+    total: number;
+    agrees: number;
+    differs: number;
+    inconclusive: number;
+  };
+  findings: PublicationAuditFinding[];
+}
+
+export interface RunPublicationAuditInput {
+  payer_id: string;
+  product_id: string;
+  network_id: string;
+  effective_date: string;
+  publication_date: string;
+  coverage: "full" | "partial" | "unknown";
+  actor: string;
+  reason: string;
+  published?: Array<Record<string, unknown>>;
+  fhir_bundle?: Record<string, unknown>;
+  scope?: Array<[string, string]>;
+}
+
