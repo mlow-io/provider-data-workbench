@@ -94,5 +94,13 @@ describe("DeliveriesPage", () => {
     const verifyBtn = await screen.findByRole("button", { name: /Verify Open Case/i });
     fireEvent.click(verifyBtn);
     expect(await screen.findByRole("button", { name: /Verified \(/i })).toBeInTheDocument();
+
+    expect(
+      await screen.findByText(/Multi-Payer Reconciliation Scorecard \(2 networks audited\)/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /FHIR R4 Plan-Net Bundle/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Run Publication Audit/i }));
+    expect(await screen.findByText(/address component coverage unknown/i)).toBeInTheDocument();
   });
 });

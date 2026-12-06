@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -8,6 +8,7 @@ import {
   FileSearch,
   Info,
   ShieldAlert,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -41,7 +42,72 @@ import type {
 } from "@/lib/types";
 import { navigateWorkspace } from "@/workspaceNavigation";
 
-type PresetKind = "stale" | "partial" | "updated";
+type PresetKind = "stale" | "partial" | "updated" | "fhir";
+
+function buildFhirBundlePreset(version: FeedVersionDetail): Record<string, unknown> {
+  const validRows = version.rows.filter((r) => r.problems.length === 0);
+  const practitionersSeen = new Set<string>();
+  const entries: Array<Record<string, unknown>> = [];
+
+  for (const row of validRows) {
+    const npi = String(row.normalized.npi ?? "");
+    const loc = String(row.normalized.location_id ?? "");
+    const name = String(row.normalized.provider_name ?? `NPI ${npi}`);
+    if (!practitionersSeen.has(npi)) {
+      practitionersSeen.add(npi);
+      entries.push({
+        fullUrl: `urn:uuid:prac-${npi}`,
+        resource: {
+          resourceType: "Practitioner",
+          id: `prac-${npi}`,
+          name: [{ text: name }],
+          identifier: [
+            {
+              system: "http://hl7.org/fhir/sid/us-npi",
+              value: npi,
+            },
+          ],
+        },
+      });
+    }
+
+    const isMoralesMidtown = npi === "1990001012" && loc === "NASH-MAIN";
+    const isOkaforBrentwood = npi === "1990001038" && loc === "BRNT-PARK";
+    const locKey = `loc-${npi.toLowerCase()}-${loc.toLowerCase()}`;
+
+    entries.push({
+      fullUrl: `urn:uuid:${locKey}`,
+      resource: {
+        resourceType: "Location",
+        id: locKey,
+        identifier: [{ value: loc }],
+        address: {
+          line: [isMoralesMidtown ? "1900 Church St, Suite 200" : String(row.normalized.address ?? "")],
+          ...(isOkaforBrentwood ? { suite_unknown: true } : {}),
+          city: String(row.normalized.city ?? ""),
+          state: String(row.normalized.state ?? ""),
+          postalCode: String(row.normalized.zip ?? ""),
+        },
+      },
+    });
+
+    entries.push({
+      fullUrl: `urn:uuid:role-${npi.toLowerCase()}-${loc.toLowerCase()}`,
+      resource: {
+        resourceType: "PractitionerRole",
+        id: `role-${npi.toLowerCase()}-${loc.toLowerCase()}`,
+        practitioner: { reference: `urn:uuid:prac-${npi}` },
+        location: [{ reference: `urn:uuid:${locKey}` }],
+      },
+    });
+  }
+
+  return {
+    resourceType: "Bundle",
+    type: "collection",
+    entry: entries,
+  };
+}
 
 function buildPresetPayload(
   version: FeedVersionDetail,
@@ -49,7 +115,10 @@ function buildPresetPayload(
   payerId: string,
   productId: string,
   networkId: string
-): Array<Record<string, unknown>> {
+): Array<Record<string, unknown>> | Record<string, unknown> {
+  if (preset === "fhir") {
+    return buildFhirBundlePreset(version);
+  }
   const validRows = version.rows.filter((r) => r.problems.length === 0);
   const toRow = (
     row: FeedVersionDetail["rows"][number],
@@ -122,6 +191,7 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setEffectiveDate(baselineDate);
@@ -153,6 +223,17 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
     return runs[0];
   }, [runs, selectedRunId]);
 
+  const payerScorecard = useMemo(() => {
+    const latestByScope = new Map<string, PublicationAuditRun>();
+    for (const run of runs) {
+      const key = `${run.payer_id}::${run.network_id}`;
+      if (!latestByScope.has(key)) {
+        latestByScope.set(key, run);
+      }
+    }
+    return Array.from(latestByScope.values());
+  }, [runs]);
+
   const sortedFindings = useMemo(() => {
     if (!activeRun) return [];
     const list = [...activeRun.findings].sort((a, b) => findingPriority(a) - findingPriority(b));
@@ -176,6 +257,28 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
   }
 
   function applyPreset(preset: PresetKind) {
+    if (preset === "fhir") {
+      const nextPayer = "volunteer-ppo";
+      const nextProduct = "commercial-ppo";
+      const nextNetwork = "tn-middle-ppo";
+      setPayerId(nextPayer);
+      setProductId(nextProduct);
+      setNetworkId(nextNetwork);
+      setEffectiveDate(baselineDate);
+      setPublicationDate("2026-11-20");
+      setCoverage("full");
+      setSnapshotJson(
+        JSON.stringify(
+          buildPresetPayload(version, "fhir", nextPayer, nextProduct, nextNetwork),
+          null,
+          2
+        )
+      );
+      toast.info(
+        "Loaded Volunteer PPO FHIR R4 Plan-Net Bundle preset (1 address drift, 1 unknown suite component)."
+      );
+      return;
+    }
     if (preset === "stale") {
       const nextPayer = "volunteer-ppo";
       const nextProduct = "commercial-ppo";
@@ -233,6 +336,20 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
       )
     );
     toast.info("Loaded updated Volunteer Commercial PPO snapshot preset (all listings match approved baseline).");
+  }
+
+  async function handleFileUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      JSON.parse(text);
+      setSnapshotJson(text);
+      toast.success(`Loaded ${file.name} into snapshot payload.`);
+    } catch {
+      toast.error(`${file.name} is not valid JSON.`);
+    }
   }
 
   async function refreshAuditQueries() {
@@ -356,6 +473,14 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
             >
               Volunteer PPO — Updated Snapshot
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => applyPreset("fhir")}
+            >
+              FHIR R4 Plan-Net Bundle
+            </Button>
           </div>
         </div>
 
@@ -438,9 +563,29 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pub-snapshot-json" className="text-xs">
-            Published Snapshot JSON (Directory Array or FHIR R4 Bundle)
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="pub-snapshot-json" className="text-xs">
+              Published Snapshot JSON (Directory Array or FHIR R4 Bundle)
+            </Label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              aria-label="Upload Snapshot JSON File"
+              className="hidden"
+              onChange={(e) => void handleFileUpload(e)}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="size-3.5" />
+              Upload .json
+            </Button>
+          </div>
           <Textarea
             id="pub-snapshot-json"
             value={snapshotJson}
@@ -467,6 +612,49 @@ export function PublicationAuditPanel({ version }: { version: FeedVersionDetail 
 
       {runs.length > 0 && activeRun ? (
         <div className="flex flex-col gap-4">
+          {payerScorecard.length > 0 && (
+            <div className="flex flex-col gap-2 rounded-lg border bg-card p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-foreground">
+                  Multi-Payer Reconciliation Scorecard ({payerScorecard.length}{" "}
+                  {payerScorecard.length === 1 ? "network" : "networks"} audited)
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  Click any network row to inspect its findings
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {payerScorecard.map((run) => {
+                  const selected = run.id === activeRun.id;
+                  return (
+                    <button
+                      key={run.id}
+                      type="button"
+                      onClick={() => setSelectedRunId(run.id)}
+                      className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-xs transition-colors ${
+                        selected ? "border-primary bg-accent/50" : "hover:bg-muted/40"
+                      }`}
+                    >
+                      <div className="flex min-w-0 flex-col">
+                        <span className="truncate font-mono font-medium text-foreground">
+                          {run.payer_id} · {run.network_id}
+                        </span>
+                        <span className="truncate text-[11px] text-muted-foreground">
+                          {formatShortDate(run.publication_date)} · {run.coverage} · {run.source_format}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono tabular-nums">
+                        <span className="text-status-success">{run.counts.agrees} ok</span>
+                        <span className="text-status-danger">{run.counts.differs} diff</span>
+                        <span className="text-muted-foreground">{run.counts.inconclusive} inc</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground">Audit Run:</span>
